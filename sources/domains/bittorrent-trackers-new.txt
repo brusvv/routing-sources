@@ -1,0 +1,10 @@
+regexp:^bt[0-9]*\\.t-ru\\.org$
+regexp:^bt[0-9]*\\.nnm-club\\.[a-z]+$
+full:retracker.local
+full:tracker.opentrackr.org
+full:open.stealth.si
+full:exodus.desync.com
+full:tracker.torrent.eu.org
+full:open.demonii.com
+full:tracker.openbittorrent.com
+full:explodie.org
