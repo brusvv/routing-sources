@@ -1,16 +1,16 @@
 # Validation checklist
 
-1. Expand `@include:path` markers into JSON arrays. They are build-time placeholders, not native Xray JSON.
+1. Expand `@include:path` markers into JSON arrays; they are repository build placeholders, not native Xray JSON syntax.
 2. Substitute `__BALANCER_TAG__` with an existing balancer tag.
-3. Confirm all inbound, outbound, and balancer tags exist in the assembled configuration.
-4. Confirm DNS inbounds tagged `dns-local`, `dns-remote`, and `dns-core` exist where expected.
-5. Check first-match ordering, especially block, torrent, proxy, direct, IP, UDP/443, and catch-all rules.
-6. Check overlaps between lists; earlier broad rules can shadow later exceptions.
-7. Validate the assembled JSON using the exact Xray/core version deployed.
-8. Test representative domain and IP routing using a route inspector.
+3. Confirm all inbound, outbound, and balancer tags exist.
+4. Ensure DNS inbounds for `dns-local`, `dns-remote`, and `dns-core` exist if those routing rules are expected to match.
+5. Check first-match ordering, especially block, torrent, proxy, direct, IP, UDP/443, and catch-all.
+6. Check overlaps between lists; earlier broad rules may shadow later exceptions.
+7. Validate assembled JSON against the exact deployed Xray/core version.
+8. Test representative domains and IPs with route inspection.
 
-## Known issues requiring review
+## Known review items
 
-- The newer automatic-mode balancer selector/cost/observatory referenced `us2-`, `usx2-`, and `ush2-` although matching outbounds were absent from the reviewed profile.
-- UDP/443 block is after domain/IP rules and therefore may not catch traffic matched earlier.
-- The legacy broad direct-IP list remains optional until its intended scope is confirmed.
+- Newer automatic-mode balancer selector/cost/observatory references `us2-`, `usx2-`, and `ush2-` but corresponding outbounds were absent in the reviewed profile.
+- UDP/443 blocking appears after domain/IP rules and may not catch traffic matched earlier.
+- Legacy broad direct-IP lists remain optional pending scope review.
