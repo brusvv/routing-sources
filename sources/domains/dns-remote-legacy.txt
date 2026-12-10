@@ -1,0 +1,2 @@
+# Legacy DNS-remote set was 29 domains in older profiles.
+# Kept as an explicit placeholder until the complete legacy profile export is materialized.
