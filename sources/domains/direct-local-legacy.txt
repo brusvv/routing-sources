@@ -74,3 +74,10 @@ domain:cdek.ru
 domain:robokassa.com
 domain:donationalerts.com
 domain:boosty.to
+
+domain:kaspersky.com
+domain:kaspersky.ru
+domain:start.ru
+domain:dodopizza.ru
+domain:fix-price.com
+domain:appmetrica.yandex.ru

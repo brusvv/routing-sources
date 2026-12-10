@@ -57,7 +57,6 @@ domain:tele2.ru
 domain:dns-shop.ru
 domain:mvideo.ru
 domain:citilink.ru
-domain:leroymerlin.ru
 domain:ozonusercontent.com
 domain:1cfresh.com
 domain:bitrix24.ru
