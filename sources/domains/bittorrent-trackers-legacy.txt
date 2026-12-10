@@ -1,0 +1,2 @@
+# Legacy tracker set contains 17 entries across old profiles.
+# Newer shared list is in bittorrent-trackers-new.txt.

@@ -1,0 +1,2 @@
+# Legacy DNS-local sets differ by profile (104 / 137 entries in older snapshots).
+# Kept separate from dns-local-new.txt; use only with a selected legacy profile.

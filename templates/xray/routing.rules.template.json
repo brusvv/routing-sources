@@ -1,0 +1,75 @@
+[
+  {
+    "inboundTag": [
+      "dns-local"
+    ],
+    "outboundTag": "direct",
+    "type": "field"
+  },
+  {
+    "balancerTag": "__BALANCER_TAG__",
+    "inboundTag": [
+      "dns-remote",
+      "dns-core"
+    ],
+    "type": "field"
+  },
+  {
+    "outboundTag": "dns-out",
+    "port": "53",
+    "type": "field"
+  },
+  {
+    "domain": [
+      "@include:sources/domains/block-ads-telemetry-new.txt"
+    ],
+    "outboundTag": "block",
+    "type": "field"
+  },
+  {
+    "outboundTag": "direct",
+    "protocol": [
+      "bittorrent"
+    ],
+    "type": "field"
+  },
+  {
+    "domain": [
+      "@include:sources/domains/bittorrent-trackers-new.txt"
+    ],
+    "outboundTag": "direct",
+    "type": "field"
+  },
+  {
+    "balancerTag": "__BALANCER_TAG__",
+    "domain": [
+      "@include:sources/domains/proxy-selected-new.txt"
+    ],
+    "type": "field"
+  },
+  {
+    "domain": [
+      "@include:sources/domains/direct-local-new.txt"
+    ],
+    "outboundTag": "direct",
+    "type": "field"
+  },
+  {
+    "ip": [
+      "@include:sources/ip/private-reserved.txt"
+    ],
+    "outboundTag": "direct",
+    "type": "field"
+  },
+  {
+    "network": "udp",
+    "outboundTag": "block",
+    "port": "443",
+    "type": "field"
+  },
+  {
+    "balancerTag": "__BALANCER_TAG__",
+    "network": "tcp,udp",
+    "type": "field"
+  }
+]

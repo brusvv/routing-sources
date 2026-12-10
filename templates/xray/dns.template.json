@@ -1,0 +1,39 @@
+{
+  "disableFallbackIfMatch": true,
+  "enableParallelQuery": true,
+  "hosts": {
+    "cloudflare-dns.com": [
+      "1.1.1.1",
+      "1.0.0.1"
+    ],
+    "dns.google": [
+      "8.8.8.8",
+      "8.8.4.4"
+    ]
+  },
+  "queryStrategy": "UseIPv4",
+  "serveExpiredTTL": 43200,
+  "serveStale": true,
+  "servers": [
+    {
+      "address": "https://cloudflare-dns.com/dns-query",
+      "domains": [
+        "@include:sources/domains/dns-remote-new.txt"
+      ],
+      "tag": "dns-remote"
+    },
+    {
+      "address": "https://77.88.8.8/dns-query",
+      "domains": [
+        "@include:sources/domains/dns-local-new.txt"
+      ],
+      "skipFallback": true,
+      "tag": "dns-local"
+    },
+    {
+      "address": "https://dns.google/dns-query",
+      "tag": "dns-core"
+    }
+  ],
+  "tag": "dns-core"
+}

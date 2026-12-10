@@ -1,0 +1,4 @@
+{
+  "domainMatcher": "hybrid",
+  "domainStrategy": "IPIfNonMatch"
+}
