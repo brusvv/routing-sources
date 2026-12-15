@@ -1,0 +1,14 @@
+{
+  "id": "mihomo-provider-direct-local",
+  "version": 1,
+  "name": "Mihomo Local and regional direct domains Rule Provider",
+  "description": "Local classical rule-provider payload generated from sources/domains/direct-local-new.txt.",
+  "target": "mihomo",
+  "output_type": "yaml",
+  "template": "templates/mihomo/foreign-single/providers/direct-local.template.yaml",
+  "output": "dist/mihomo/foreign-single/rules/direct-local.yaml",
+  "variables": [],
+  "required_paths": [
+    "payload"
+  ]
+}
