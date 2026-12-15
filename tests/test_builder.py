@@ -1,0 +1,79 @@
+import json
+from pathlib import Path
+
+import pytest
+
+from routing_sources.builder import build_template
+from routing_sources.errors import BuildError, ValidationError
+from routing_sources.manifest import discover_manifests, load_manifest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def get_manifest(template_id: str):
+    return next(
+        item for _, item in discover_manifests(ROOT / "templates") if item.id == template_id
+    )
+
+
+def test_catalog_discovers_three_xray_templates():
+    items = discover_manifests(ROOT / "templates")
+    assert {item.id for _, item in items} >= {
+        "xray-foreign-single",
+        "xray-foreign-single-settings",
+        "xray-foreign-single-dns",
+    }
+
+
+def test_xray_routing_template_expands_sources_and_variables():
+    result = build_template(ROOT, get_manifest("xray-foreign-single"), {"balancer_tag": "proxy"})
+    serialized = json.dumps(result)
+    assert "@include:" not in serialized
+    assert "__BALANCER_TAG__" not in serialized
+    assert "${" not in serialized
+    assert result[3]["domain"]
+    assert result[1]["balancerTag"] == "proxy"
+    assert result[-1]["balancerTag"] == "proxy"
+
+
+def test_missing_required_variable_fails():
+    with pytest.raises(BuildError, match="Missing required variable"):
+        build_template(ROOT, get_manifest("xray-foreign-single"))
+
+
+def test_unknown_variable_fails():
+    with pytest.raises(BuildError, match="Unknown template variable"):
+        build_template(ROOT, get_manifest("xray-foreign-single"), {"balancer_tag": "proxy", "typo": 1})
+
+
+def test_wrong_variable_type_fails():
+    with pytest.raises(BuildError, match="must have type"):
+        build_template(ROOT, get_manifest("xray-foreign-single"), {"balancer_tag": 1})
+
+
+def test_include_path_traversal_is_rejected(tmp_path: Path):
+    template_root = tmp_path / "templates" / "xray"
+    template_root.mkdir(parents=True)
+    (tmp_path / "outside.txt").write_text("bad.example", encoding="utf-8")
+    (template_root / "t.json").write_text('["@include:../outside.txt"]', encoding="utf-8")
+    (template_root / "manifest.json").write_text(json.dumps({
+        "id": "safe-test",
+        "version": 1,
+        "name": "Safe",
+        "target": "xray",
+        "template": "templates/xray/t.json",
+        "output": "dist/test.json",
+        "variables": []
+    }), encoding="utf-8")
+    manifest = load_manifest(template_root / "manifest.json")
+    with pytest.raises(BuildError, match="escapes repository root"):
+        build_template(tmp_path, manifest)
+
+
+def test_settings_and_dns_templates_build():
+    settings = build_template(ROOT, get_manifest("xray-foreign-single-settings"))
+    dns = build_template(ROOT, get_manifest("xray-foreign-single-dns"))
+    assert settings["domainStrategy"] == "IPIfNonMatch"
+    assert len(dns["servers"]) == 3
+    assert dns["servers"][0]["domains"]
