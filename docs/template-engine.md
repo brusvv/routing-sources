@@ -12,7 +12,7 @@ This repository is the independent source and template project. It owns reusable
 - **Build:** deterministic expansion of sources and typed variables into a target artifact.
 - **Consumer:** another project (such as server-deployment) that pins this repository to a commit and consumes built artifacts.
 - **Build profile:** a validated manifest that groups several templates into one coherent client bundle, maps variables to the artifacts that need them and assigns safe relative output paths.
-- **Remnawave response types and client agents:** optional profile metadata. Several response types (for example `MIHOMO` and `CLASH`) may map to one target; client-agent labels are free-form names and do not affect serialization or User-Agent regexes.
+- **Remnawave response types and client agents:** optional profile metadata. A profile may declare the response type it can serve as one document; client-agent labels are free-form names and do not affect serialization or User-Agent regexes. Legacy `CLASH` is not an alias for `MIHOMO`.
 
 ## Manifest contract (v1)
 
@@ -47,7 +47,7 @@ Build one template:
 routing-sources build xray-foreign-single --var balancer_tag=foreign
 ```
 
-Feature presets keep the target dialect stable while changing how rule data is packaged. Mihomo currently provides two profiles for the same `MIHOMO`/`CLASH` response target:
+Feature presets keep the target dialect stable while changing how rule data is packaged. Mihomo currently provides two profiles for the `MIHOMO` response target:
 
 - `local-rule-providers`: six-file bundle (`config.yaml` plus five provider payloads). Use when the consumer can read the referenced local files.
 - `inline-rules`: one self-contained `config.yaml`, with all domain and CIDR entries expanded directly into `rules`. Use when the consumer receives only a single configuration document and cannot load sidecar files.
@@ -76,12 +76,12 @@ routing-sources build-profile stash-foreign-single-inline --var proxy_name=EXIST
 
 A profile validates template references, target compatibility, required variable mappings and unique safe artifact paths before rendering. All artifacts are rendered before the CLI writes the bundle. Variables are passed only to the templates that declare them. Optional `remnawave_response_types` records the Remnawave response labels served by a single-document profile; optional `client_agents` records arbitrary app/agent names for downstream display. Client names are not interpreted as User-Agent regular expressions. The legacy `CLASH` response type is not an alias for `MIHOMO` and is out of scope; modern Clash-branded apps that use Mihomo should be routed to `MIHOMO` by Remnawave Response Rules. Only the current `SINGBOX` response type is in scope; legacy sing-box subscription formats are intentionally excluded.
 
-For example, the Mihomo profile declares both Remnawave response types while leaving the app names operator-defined:
+For example, the single-document Mihomo profile declares its current Remnawave response type while leaving the app names operator-defined:
 
 ```json
 {
   "target": "mihomo",
-  "remnawave_response_types": ["MIHOMO", "CLASH"],
+  "remnawave_response_types": ["MIHOMO"],
   "client_agents": ["My desktop client", "My Android client"]
 }
 ```
