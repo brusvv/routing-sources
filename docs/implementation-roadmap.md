@@ -26,6 +26,10 @@ Last updated: 2026-12-15
 - [x] Cross-target first-match behavior fixtures for domain suffix, exact and regex matchers, IPv4/IPv6 CIDRs, policy precedence and default routing.
 - [x] Cross-check that sidecar and single-document profiles produce the same routing actions for Mihomo, sing-box and Stash.
 - [x] Corrected doubled backslash escapes in BitTorrent tracker regular expressions and removed an unscoped Mihomo-only tracker rule.
+- [x] Evidence-based Remnawave app deeplink registry for Happ, Stash, Clash Verge Rev, Karing, SFA, FlClashX, Prizrak-Box and v2rayNG.
+- [x] Distinguished URI schemes from Remnawave response types (for example `clash://` imports a Mihomo profile and does not imply legacy `CLASH`).
+- [x] Documented the current Remnawave subscription-page formatter and its lack of percent-encoded placeholders; recorded the upstream type-package + frontend change proposal.
+
 
 ## Known validation limits
 
@@ -37,10 +41,11 @@ Last updated: 2026-12-15
 
 ## Next work
 
-1. **Client capability evidence:** add an operator-editable compatibility record only when a specific app and version has actually been tested. Record supported response type, inline-provider behavior, regex support and IPv6 CIDR support. Keep the names free-form.
-2. **Response-template integration fixtures:** add tests against actual Remnawave template placeholders and response formats for `MIHOMO`, `SINGBOX` and `STASH`; distinguish template syntax from the rendered core-native config.
-3. **Remote-provider option:** only add it once a stable hosting/release contract exists. Mihomo and Stash can load HTTP rule sets, but this repository must not invent a URL or assume files are hosted.
-4. **Native Stash validation:** revisit if a documented and automatable upstream validator becomes available.
-5. **Runtime route probes:** add opt-in integration checks using local stub services once they can be run without external network access or live proxy credentials.
+1. **Remnawave deeplink enablement:** propose/coordinate the encoded placeholder extension in `remnawave/backend` and `remnawave/subscription-page`; test in real browser/device environments. Keep copy-link/QR fallbacks and never auto-open links.
+2. **Client capability evidence:** add an operator-editable compatibility record only when a specific app and version has actually been tested. Record supported response type, inline-provider behavior, regex support and IPv6 CIDR support. Keep the names free-form.
+3. **Response-template integration fixtures:** add tests against actual Remnawave template placeholders and response formats for `MIHOMO`, `SINGBOX` and `STASH`; distinguish template syntax from the rendered core-native config.
+4. **Remote-provider option:** only add it once a stable hosting/release contract exists. Mihomo and Stash can load HTTP rule sets, but this repository must not invent a URL or assume files are hosted.
+5. **Native Stash validation:** revisit if a documented and automatable upstream validator becomes available.
+6. **Runtime route probes:** add opt-in integration checks using local stub services once they can be run without external network access or live proxy credentials.
 
 Do not add legacy Clash or legacy sing-box targets as a shortcut for client compatibility. Extend an existing target's tested feature presets instead.
