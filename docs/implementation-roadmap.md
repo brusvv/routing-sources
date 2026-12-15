@@ -33,6 +33,10 @@ Last updated: 2026-12-15
 - [x] Added Remnawave-native single-document profiles for MIHOMO, STASH, SINGBOX and XRAY_JSON, keeping the panel's proxy/outbound injection markers intact.
 - [x] Added a Response Rule fragment to select the named templates via responseModifications.subscriptionTemplate.
 - [x] Added CI fixtures that simulate Remnawave proxy injection and run pinned native validators for Mihomo, sing-box and Xray.
+- [x] Added a machine-readable Remnawave template catalog linking profiles, manifests, insertion points, response types and native-validation coverage.
+- [x] Added `routing-sources build-remnawave` to build all four templates and supporting integration files into one transfer package.
+- [x] Bundled a real-Panel staging checklist and documented that simulated CI injection is not a substitute for testing the Panel backend.
+
 
 
 
@@ -46,8 +50,8 @@ Last updated: 2026-12-15
 
 ## Next work
 
-1. **Real Remnawave staging test:** create the four named templates in a test panel, attach the Response Rule fragment, and compare the panel-rendered output to the CI-injected fixtures. This is the remaining proof of the backend's actual insertion behavior.
-2. **Remnawave deeplink enablement:** propose/coordinate the encoded placeholder extension in remnawave/backend and remnawave/subscription-page; test in real browser/device environments. Keep copy-link/QR fallbacks and never auto-open links.
+1. **Real Remnawave staging test:** use the bundled checklist to create the four named templates in a test panel, attach the Response Rule fragment, and compare panel-rendered output to the CI-injected fixtures. This is the remaining proof of the backend's actual insertion behavior.
+2. **Remnawave deeplink enablement:** coordinate the encoded-placeholder extension in remnawave/backend and remnawave/subscription-page; test in real browser/device environments. Keep copy-link/QR fallbacks and never auto-open links.
 3. **Client capability evidence:** add a client/version capability record only after actual app/version tests; include response type, deeplink import behavior, regex support and IPv6 CIDR support.
 4. **Remote-provider option:** only add it once a stable hosting/release contract exists. Do not invent a URL or assume files are hosted.
 5. **Native Stash validation:** revisit if a documented and automatable upstream validator becomes available.
