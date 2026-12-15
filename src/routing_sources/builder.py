@@ -115,18 +115,6 @@ def _read_include(
             for rule in parse_ip_source(raw_text, relative)
         ]
 
-    if transform.startswith("stash-rule-"):
-        policy = _stash_policy(transform.removeprefix("stash-rule-"), transform)
-        return [
-            _stash_domain_route_rule(rule, policy)
-            for rule in parse_domain_source(raw_text, relative)
-        ]
-    if transform.startswith("stash-ip-"):
-        policy = _stash_policy(transform.removeprefix("stash-ip-"), transform)
-        return [
-            _stash_ip_route_rule(rule, policy)
-            for rule in parse_ip_source(raw_text, relative)
-        ]
     if transform in {"stash-rule-var", "stash-ip-var"}:
         if not transform_argument or variables is None or transform_argument not in variables:
             raise BuildError(
@@ -145,6 +133,18 @@ def _read_include(
             for rule in parse_ip_source(raw_text, relative)
         ]
 
+    if transform.startswith("stash-rule-"):
+        policy = _stash_policy(transform.removeprefix("stash-rule-"), transform)
+        return [
+            _stash_domain_route_rule(rule, policy)
+            for rule in parse_domain_source(raw_text, relative)
+        ]
+    if transform.startswith("stash-ip-"):
+        policy = _stash_policy(transform.removeprefix("stash-ip-"), transform)
+        return [
+            _stash_ip_route_rule(rule, policy)
+            for rule in parse_ip_source(raw_text, relative)
+        ]
     if transform == "mihomo-classical-domain":
         return [
             _mihomo_domain_rule_entry(rule)
