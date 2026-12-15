@@ -138,6 +138,12 @@ def _singbox_domain_rules(entries: list[str], outbound: str, source: str) -> lis
             fields["domain_regex"].append(entry[7:])
         else:
             raise BuildError(f"Unsupported domain matcher in {source}: {entry}")
+    if outbound.lower() == "block":
+        return [
+            {key: values, "action": "reject"}
+            for key, values in fields.items()
+            if values
+        ]
     return [
         {key: values, "action": "route", "outbound": outbound}
         for key, values in fields.items()
@@ -151,7 +157,11 @@ def _singbox_ip_rules(entries: list[str], outbound: str, source: str) -> list[di
         networks = [str(ipaddress.ip_network(entry, strict=False)) for entry in entries]
     except ValueError as exc:
         raise BuildError(f"Invalid CIDR in {source}: {exc}") from exc
-    return [{"ip_cidr": networks, "action": "route", "outbound": outbound}] if networks else []
+    if not networks:
+        return []
+    if outbound.lower() == "block":
+        return [{"ip_cidr": networks, "action": "reject"}]
+    return [{"ip_cidr": networks, "action": "route", "outbound": outbound}]
 
 
 def _expand_includes(value: Any, repo_root: Path, *, in_array: bool = False) -> Any:
