@@ -32,6 +32,9 @@ PROFILES = {
 TARGETS = {
     "xray": ("xray-foreign-single", {"balancer_tag": "PROXY"}),
     "mihomo": ("mihomo-foreign-single", {"proxy_name": "EXISTING_PROXY"}),
+    "mihomo-inline": (
+        "mihomo-foreign-single-inline", {"proxy_name": "EXISTING_PROXY"}
+    ),
     "sing-box": ("sing-box-foreign-single", {"proxy_name": "EXISTING_PROXY"}),
     "stash": ("stash-foreign-single", {"proxy_name": "EXISTING_PROXY"}),
 }
@@ -296,7 +299,7 @@ def _evaluate_sing_box(
 def _evaluate(target: str, bundle: dict[str, object], **query) -> Decision:
     if target == "xray":
         return _evaluate_xray(bundle, **query)
-    if target in {"mihomo", "stash"}:
+    if target in {"mihomo", "mihomo-inline", "stash"}:
         return _evaluate_clash_family(bundle, **query)
     if target == "sing-box":
         return _evaluate_sing_box(bundle, **query)
@@ -390,3 +393,22 @@ def test_mihomo_has_no_unscoped_tracker_regex_policy(bundles):
         line.startswith("DOMAIN-REGEX,")
         for line in config["rules"]
     )
+
+
+
+def test_mihomo_inline_and_provider_presets_have_identical_route_decisions(bundles):
+    cases = [
+        {"domain": "mc.yandex.ru"},
+        {"domain": "bt4.t-ru.org"},
+        {"domain": "tracker.opentrackr.org"},
+        {"domain": "sub.rutracker.org"},
+        {"domain": "habr.com"},
+        {"domain": "yandex.ru.evil.test"},
+        {"address": "192.168.10.5"},
+        {"address": "fc00::42"},
+        {"address": "8.8.8.8"},
+    ]
+    for query in cases:
+        providers = _evaluate("mihomo", bundles["mihomo"], **query)
+        inline = _evaluate("mihomo-inline", bundles["mihomo-inline"], **query)
+        assert inline == providers, (query, providers, inline)
