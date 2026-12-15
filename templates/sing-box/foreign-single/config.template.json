@@ -4,7 +4,7 @@
       {
         "domain_suffix": ["localhost", "local", "lan", "home.arpa"],
         "action": "route",
-        "outbound": "\${direct_name}"
+        "outbound": "${direct_name}"
       },
       "@include:sources/domains/block-ads-telemetry-new.txt|singbox-domain-block",
       "@include:sources/domains/bittorrent-trackers-new.txt|singbox-domain-direct",
