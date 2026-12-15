@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from routing_sources.builder import build_template
+from routing_sources.builder import build_template, serialize_document
 from routing_sources.errors import BuildError
 from routing_sources.manifest import (
     discover_manifests,
@@ -268,3 +268,67 @@ def test_tracker_regex_source_uses_single_regex_escapes():
         r"^bt[0-9]*\.t-ru\.org$",
         r"^bt[0-9]*\.nnm-club\.[a-z]+$",
     ]
+
+
+
+def test_remnawave_yaml_markers_survive_yaml_rendering():
+    manifest = get_manifest("mihomo-remnawave-foreign-single")
+    document = build_template(ROOT, manifest)
+    assert document["proxies"] == "__ROUTING_SOURCES_REMNAWAVE_INSERTION_POINT__"
+    assert (
+        document["proxy-groups"][0]["proxies"]
+        == "__ROUTING_SOURCES_REMNAWAVE_INSERTION_POINT__"
+    )
+
+    rendered = serialize_document(document, "yaml")
+    assert rendered.count("proxies: # LEAVE THIS LINE!") == 2
+    assert "__ROUTING_SOURCES_REMNAWAVE_INSERTION_POINT__" not in rendered
+    reparsed = yaml.safe_load(rendered)
+    assert reparsed["proxies"] is None
+    assert reparsed["proxy-groups"][0]["proxies"] is None
+
+
+def test_remnawave_sing_box_profile_uses_unicode_selector_tag():
+    manifest = get_manifest("sing-box-remnawave-foreign-single")
+    result = build_template(ROOT, manifest)
+    assert result["route"]["final"] == "→ Remnawave"
+    selector = next(
+        item for item in result["outbounds"] if item.get("type") == "selector"
+    )
+    assert selector["tag"] == "→ Remnawave"
+    proxy_rules = [
+        rule for rule in result["route"]["rules"]
+        if rule.get("outbound") == "→ Remnawave"
+    ]
+    assert proxy_rules
+    assert all(rule["action"] == "route" for rule in proxy_rules)
+
+
+def test_remnawave_xray_template_uses_virtual_host_as_proxy_outbound():
+    manifest = get_manifest("xray-remnawave-foreign-single")
+    result = build_template(ROOT, manifest)
+    assert result["remnawave"] == {"addVirtualHostAsOutbound": True}
+    assert [item["tag"] for item in result["outbounds"]] == ["direct", "block"]
+    assert any(
+        rule.get("outboundTag") == "proxy"
+        for rule in result["routing"]["rules"]
+    )
+    assert any(
+        rule.get("domain", [None])[0].startswith("regexp:")
+        for rule in result["routing"]["rules"]
+        if "domain" in rule
+    )
+
+
+def test_remnawave_stash_profile_uses_panel_injected_proxy_group():
+    manifest = get_manifest("stash-remnawave-foreign-single")
+    result = build_template(ROOT, manifest, {"proxy_group": "→ Remnawave"})
+    proxy_rules = [
+        rule for rule in result["rules"]
+        if rule.endswith(",→ Remnawave")
+    ]
+    assert proxy_rules
+    assert result["proxy-groups"][0]["name"] == "→ Remnawave"
+    assert result["proxy-groups"][0]["proxies"] == (
+        "__ROUTING_SOURCES_REMNAWAVE_INSERTION_POINT__"
+    )
