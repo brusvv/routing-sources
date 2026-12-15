@@ -1,0 +1,15 @@
+{
+  "id": "sing-box-ruleset-proxy-selected",
+  "version": 1,
+  "name": "sing-box Selected proxy domains Rule Set",
+  "description": "Local sing-box source-format rule-set generated from sources/domains/proxy-selected-new.txt.",
+  "target": "sing-box",
+  "output_type": "json",
+  "template": "templates/sing-box/foreign-single/rule-sets/proxy-selected.template.json",
+  "output": "dist/sing-box/foreign-single/rules/proxy-selected.json",
+  "variables": [],
+  "required_paths": [
+    "version",
+    "rules"
+  ]
+}
