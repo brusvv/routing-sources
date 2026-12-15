@@ -13,9 +13,14 @@ proxy-groups:
       - DIRECT
 
 rules:
-  - RULE-SET,ads,REJECT
-  - RULE-SET,torrent,DIRECT
-  - RULE-SET,proxy-selected,PROXY
-  - RULE-SET,local,DIRECT
-  - RULE-SET,private-ip,DIRECT
+  - DOMAIN-SUFFIX,localhost,DIRECT
+  - DOMAIN-SUFFIX,local,DIRECT
+  - DOMAIN-SUFFIX,lan,DIRECT
+  - DOMAIN-SUFFIX,home.arpa,DIRECT
+  - "@include:sources/domains/block-ads-telemetry-new.txt|mihomo-rule-reject"
+  - DOMAIN-REGEX,^(.+\\.)?tracker\\.,DIRECT
+  - "@include:sources/domains/bittorrent-trackers-new.txt|mihomo-rule-direct"
+  - "@include:sources/domains/proxy-selected-new.txt|mihomo-rule-proxy"
+  - "@include:sources/domains/direct-local-new.txt|mihomo-rule-direct"
+  - "@include:sources/ip/private-reserved.txt|mihomo-ip-direct"
   - MATCH,PROXY
