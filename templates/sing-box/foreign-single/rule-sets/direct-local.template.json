@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "rules": [
+    "@include:sources/domains/direct-local-new.txt|singbox-source-domain"
+  ]
+}
