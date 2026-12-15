@@ -43,3 +43,7 @@ jobs:
           routing-sources --root . build sing-box-ruleset-proxy-selected -o dist/sing-box/foreign-single/rules/proxy-selected.json
           routing-sources --root . build sing-box-ruleset-direct-local -o dist/sing-box/foreign-single/rules/direct-local.json
           routing-sources --root . build sing-box-ruleset-private-reserved -o dist/sing-box/foreign-single/rules/private-reserved.json
+          routing-sources --root . profiles
+          routing-sources --root . build-profile xray-foreign-single --var balancer_tag=proxy -o dist/bundles/xray
+          routing-sources --root . build-profile mihomo-foreign-single --var proxy_name=EXISTING_PROXY -o dist/bundles/mihomo
+          routing-sources --root . build-profile sing-box-foreign-single --var proxy_name=proxy -o dist/bundles/sing-box
