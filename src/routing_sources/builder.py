@@ -5,9 +5,9 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
+from typing import Any
 
 import yaml
-from typing import Any
 
 from .errors import BuildError, ValidationError
 from .manifest import TemplateManifest
@@ -126,7 +126,7 @@ def _expand_includes(value: Any, repo_root: Path, *, in_array: bool = False) -> 
         if match:
             if not in_array:
                 raise BuildError(
-                    "Source includes must be complete string items inside JSON arrays"
+                    "Source includes must be complete string items inside arrays"
                 )
             return _read_include(repo_root, match.group(1), match.group(2))
         if value.startswith("@include:"):
@@ -147,7 +147,7 @@ def _expand_variables(value: Any, variables: dict[str, Any]) -> Any:
             return variables[name]
         if "${" in value:
             raise BuildError(
-                "Variables must occupy a complete JSON string value; "
+                "Variables must occupy a complete string value; "
                 f"unsafe interpolation in {value!r}"
             )
     return value
@@ -193,7 +193,7 @@ def validate_output(document: Any, manifest: TemplateManifest) -> None:
             for part in required.split("."):
                 current = current[int(part)] if isinstance(current, list) else current[part]
         except (KeyError, IndexError, TypeError, ValueError):
-            raise ValidationError(f"Required JSON path is missing: {required}") from None
+            raise ValidationError(f"Required output path is missing: {required}") from None
 
     tags = _collect_tags(document)
     missing = sorted(set(manifest.required_tags) - tags)
