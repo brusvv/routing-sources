@@ -173,3 +173,19 @@ def test_mihomo_ipv6_cidr_transform_is_native():
     from routing_sources.builder import _mihomo_ip_rule
 
     assert _mihomo_ip_rule("fc00::/7", "DIRECT", "fixture") == "IP-CIDR6,fc00::/7,DIRECT"
+
+def test_sing_box_route_template_uses_native_actions():
+    manifest = get_manifest("sing-box-foreign-single")
+    result = build_template(ROOT, manifest, {"direct_name": "direct", "proxy_name": "proxy"})
+    rules = result["route"]["rules"]
+    assert result["route"]["final"] == "proxy"
+    assert any(rule.get("action") == "reject" and "domain_suffix" in rule for rule in rules)
+    assert any(rule.get("action") == "route" and rule.get("outbound") == "direct" and "ip_cidr" in rule for rule in rules)
+    assert all(not isinstance(rule, str) for rule in rules)
+
+
+def test_sing_box_rejects_invalid_outbound_names():
+    from routing_sources.builder import _singbox_domain_rules
+
+    with pytest.raises(BuildError, match="Invalid outbound name"):
+        _singbox_domain_rules(["domain:example.org"], "../escape", "fixture")
