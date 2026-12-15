@@ -10,7 +10,7 @@ The current Remnawave template catalog and response-rule schema distinguish the 
 | `MIHOMO` | `mihomo` | Implemented | Native Mihomo YAML; classical local rule providers; profile: `mihomo-foreign-single`. |
 | `SINGBOX` | `sing-box` | Implemented | Current sing-box JSON route actions and local source rule-sets; profile: `sing-box-foreign-single`. |
 | `CLASH` | `clash-legacy` | Planned, compatibility-only | Keep separate from Mihomo. Original Clash is discontinued; do not assume Mihomo-only fields or rule-provider formats. |
-| `STASH` | `stash` | Planned | Separate Surge/Stash YAML rule dialect; YAML alone does not make it Mihomo-compatible. |
+| `STASH` | `stash` | Implemented | Native Stash YAML with local classical rule providers; profile: `stash-foreign-single`. |
 | `SINGBOX_LEGACY` | `sing-box-legacy` | Planned | Separate legacy sing-box schema; do not alias it to current `SINGBOX`. |
 | `XRAY_BASE64` | n/a | Out of scope | Subscription transport containing share links, not a standalone routing configuration template. |
 
