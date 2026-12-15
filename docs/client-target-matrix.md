@@ -23,6 +23,19 @@ Remnawave's default response rules show why these concepts should not be conflat
 
 The exact User-Agent matching regex and rule order remain in Remnawave Response Rules. `client_agents` is descriptive metadata for humans and downstream tooling; it does not generate or modify those regexes.
 
+## Mihomo packaging presets
+
+Both presets use the same native Mihomo target and can serve the Remnawave `MIHOMO` and `CLASH` response types. They differ in packaging, not routing semantics.
+
+| Preset | Output | Client requirement | Profile |
+| --- | --- | --- | --- |
+| `local-rule-providers` | `config.yaml` plus five local YAML provider files | Client must be able to read sidecar provider files at the configured paths. | `mihomo-foreign-single` |
+| `inline-rules` | One self-contained `config.yaml` | Client only needs to consume one Mihomo YAML document. | `mihomo-foreign-single-inline` |
+
+Do not assign a client to the provider preset solely because it uses the Mihomo core. Confirm whether that app/version preserves the provider file bundle and resolves local paths. For subscription flows that deliver only one document, use the inline preset unless the consumer explicitly materializes provider files.
+
+Both profiles use the same source lists. CI evaluates the same domains and IPs against both outputs and compares first-match decisions, then validates both YAML documents with the pinned Mihomo binary.
+
 ## Compatibility policy
 
 1. One target ID maps to one native schema and one serializer.
