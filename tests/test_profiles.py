@@ -106,6 +106,7 @@ def test_profile_rejects_unsafe_artifact_paths(tmp_path: Path, unsafe_path: str)
             "version": 1,
             "name": "Unsafe",
             "target": "mihomo",
+            "delivery_mode": "single-document",
             "artifacts": [{
                 "template_id": "mihomo-foreign-single",
                 "path": unsafe_path,
@@ -147,6 +148,7 @@ def test_profile_rejects_file_directory_path_collisions(tmp_path: Path):
             "version": 1,
             "name": "Collision",
             "target": "mihomo",
+            "delivery_mode": "sidecar-bundle",
             "artifacts": [
                 {
                     "template_id": "mihomo-foreign-single",
