@@ -1,0 +1,14 @@
+{
+  "id": "stash-provider-direct-local",
+  "version": 1,
+  "name": "Stash direct local Rule Provider",
+  "description": "Local Stash classical YAML provider generated from sources/domains/direct-local-new.txt.",
+  "target": "stash",
+  "output_type": "yaml",
+  "template": "templates/stash/foreign-single/providers/direct-local.template.yaml",
+  "output": "dist/stash/foreign-single/rules/direct-local.yaml",
+  "variables": [],
+  "required_paths": [
+    "payload"
+  ]
+}
