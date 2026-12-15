@@ -1,0 +1,22 @@
+{
+  "id": "sing-box-foreign-single-inline",
+  "version": 1,
+  "name": "sing-box Foreign Single Inline",
+  "description": "Self-contained sing-box JSON route fragment; source matchers are compiled into route.rules without sidecar rule-set files.",
+  "target": "sing-box",
+  "output_type": "json",
+  "template": "templates/sing-box/foreign-single-inline/config.template.json",
+  "output": "dist/sing-box/foreign-single-inline/config.json",
+  "variables": [
+    {
+      "name": "proxy_name",
+      "type": "string",
+      "required": true,
+      "description": "Existing sing-box outbound tag used by selected routes and route.final."
+    }
+  ],
+  "required_paths": [
+    "route.rules",
+    "route.final"
+  ]
+}
