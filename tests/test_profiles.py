@@ -223,7 +223,7 @@ def test_profile_rejects_duplicate_response_type_aliases(tmp_path: Path):
             encoding="utf-8"
         )
     )
-    original["remnawave_response_types"] = ["MIHOMO", "mihomo"]
+    original["remnawave_response_types"] = ["MIHOMO", "MIHOMO"]
     profile_path = tmp_path / "duplicate-response-types.json"
     profile_path.write_text(json.dumps(original), encoding="utf-8")
 
@@ -253,3 +253,18 @@ def test_profiles_cli_shows_mihomo_and_clash_aliases(capsys):
     output = capsys.readouterr().out
     assert "mihomo-foreign-single" in output
     assert "MIHOMO,CLASH" in output
+
+
+
+def test_profile_requires_uppercase_remnawave_response_type_ids(tmp_path: Path):
+    original = json.loads(
+        (ROOT / "profiles" / "mihomo-foreign-single.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    original["remnawave_response_types"] = ["mihomo"]
+    profile_path = tmp_path / "lowercase-response-type.json"
+    profile_path.write_text(json.dumps(original), encoding="utf-8")
+
+    with pytest.raises(ManifestError, match="uppercase response-type IDs"):
+        load_profile(profile_path, MANIFESTS)
