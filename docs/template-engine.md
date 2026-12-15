@@ -12,6 +12,7 @@ This repository is the independent source and template project. It owns reusable
 - **Build:** deterministic expansion of sources and typed variables into a target artifact.
 - **Consumer:** another project (such as server-deployment) that pins this repository to a commit and consumes built artifacts.
 - **Build profile:** a validated manifest that groups several templates into one coherent client bundle, maps variables to the artifacts that need them and assigns safe relative output paths.
+- **Remnawave response types and client agents:** optional profile metadata. Several response types (for example `MIHOMO` and `CLASH`) may map to one target; client-agent labels are free-form names and do not affect serialization or User-Agent regexes.
 
 ## Manifest contract (v1)
 
@@ -55,7 +56,7 @@ routing-sources build-profile sing-box-foreign-single --var proxy_name=proxy -o 
 routing-sources build-profile stash-foreign-single --var proxy_name=PROXY -o dist/bundles/stash
 ```
 
-A profile validates template references, target compatibility, required variable mappings and unique safe artifact paths before rendering. All artifacts are rendered before the CLI writes the bundle. Variables are passed only to the templates that declare them.
+A profile validates template references, target compatibility, required variable mappings and unique safe artifact paths before rendering. All artifacts are rendered before the CLI writes the bundle. Variables are passed only to the templates that declare them. Optional `remnawave_response_types` records the Remnawave response labels served by the profile; optional `client_agents` records arbitrary app/agent names for downstream display. The response types are metadata aliases, not separate targets, and client names are not interpreted as User-Agent regular expressions.
 
 Write artifacts to stdout by default or use `-o path/to/output.json`.
 
