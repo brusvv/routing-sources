@@ -45,7 +45,7 @@ def _validate_artifact_path(value: Any, profile_id: str) -> str:
     path = PurePosixPath(value)
     if not path.parts or path.is_absolute() or any(part in {"", ".", ".."} for part in path.parts):
         raise ManifestError(f"Profile {profile_id}: unsafe artifact path: {value!r}")
-    if "\\" in value or ":" in value:
+    if "\\" in value or ":" in value or any(ord(char) < 32 for char in value):
         raise ManifestError(f"Profile {profile_id}: unsafe artifact path: {value!r}")
     return path.as_posix()
 
@@ -91,9 +91,14 @@ def load_profile(path, manifests: dict[str, TemplateManifest]) -> BuildProfile:
                 f"expected {raw['target']}"
             )
         artifact_path = _validate_artifact_path(item.get("path"), profile_id)
-        if artifact_path in seen_paths:
+        if any(
+            artifact_path == existing
+            or artifact_path.startswith(existing + "/")
+            or existing.startswith(artifact_path + "/")
+            for existing in seen_paths
+        ):
             raise ManifestError(
-                f"Profile {profile_id}: duplicate artifact path {artifact_path!r}"
+                f"Profile {profile_id}: conflicting artifact path {artifact_path!r}"
             )
         if template_id in seen_templates:
             raise ManifestError(
