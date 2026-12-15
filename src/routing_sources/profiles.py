@@ -15,6 +15,7 @@ from .errors import BuildError, ManifestError
 from .manifest import TemplateManifest
 
 _PROFILE_ID = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
+_RESPONSE_TYPE = re.compile(r"^[A-Z][A-Z0-9_]{0,63}$")
 
 
 @dataclass(frozen=True, slots=True)
@@ -31,6 +32,8 @@ class BuildProfile:
     name: str
     target: str
     artifacts: tuple[ProfileArtifact, ...]
+    remnawave_response_types: tuple[str, ...] = ()
+    client_agents: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -48,6 +51,34 @@ def _validate_artifact_path(value: Any, profile_id: str) -> str:
     if "\\" in value or ":" in value or any(ord(char) < 32 for char in value):
         raise ManifestError(f"Profile {profile_id}: unsafe artifact path: {value!r}")
     return path.as_posix()
+
+
+def _metadata_names(
+    raw: Any,
+    *,
+    profile_id: str,
+    field: str,
+    response_types: bool = False,
+) -> tuple[str, ...]:
+    if raw is None:
+        return ()
+    if not isinstance(raw, list):
+        raise ManifestError(f"Profile {profile_id}: {field} must be a list of strings")
+    if not all(
+        isinstance(value, str) and value and value == value.strip()
+        for value in raw
+    ):
+        raise ManifestError(
+            f"Profile {profile_id}: {field} must contain non-empty trimmed strings"
+        )
+    if response_types and not all(_RESPONSE_TYPE.fullmatch(value) for value in raw):
+        raise ManifestError(
+            f"Profile {profile_id}: {field} entries must be uppercase response-type IDs"
+        )
+    normalized = [value.casefold() for value in raw]
+    if len(normalized) != len(set(normalized)):
+        raise ManifestError(f"Profile {profile_id}: duplicate value in {field}")
+    return tuple(raw)
 
 
 def load_profile(path, manifests: dict[str, TemplateManifest]) -> BuildProfile:
@@ -68,6 +99,18 @@ def load_profile(path, manifests: dict[str, TemplateManifest]) -> BuildProfile:
     for field in ("name", "target"):
         if not isinstance(raw.get(field), str) or not raw[field]:
             raise ManifestError(f"Profile {profile_id}: {field} must be a non-empty string")
+
+    response_types = _metadata_names(
+        raw.get("remnawave_response_types", []),
+        profile_id=profile_id,
+        field="remnawave_response_types",
+        response_types=True,
+    )
+    client_agents = _metadata_names(
+        raw.get("client_agents", []),
+        profile_id=profile_id,
+        field="client_agents",
+    )
 
     raw_artifacts = raw.get("artifacts")
     if not isinstance(raw_artifacts, list) or not raw_artifacts:
@@ -149,6 +192,8 @@ def load_profile(path, manifests: dict[str, TemplateManifest]) -> BuildProfile:
         name=raw["name"],
         target=raw["target"],
         artifacts=tuple(artifacts),
+        remnawave_response_types=response_types,
+        client_agents=client_agents,
     )
 
 
