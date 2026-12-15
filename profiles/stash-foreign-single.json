@@ -31,5 +31,9 @@
       "template_id": "stash-provider-private-reserved",
       "path": "rules/private-reserved.yaml"
     }
-  ]
+  ],
+  "remnawave_response_types": [
+    "STASH"
+  ],
+  "client_agents": []
 }
