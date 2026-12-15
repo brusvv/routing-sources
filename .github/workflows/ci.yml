@@ -47,3 +47,10 @@ jobs:
           routing-sources --root . build-profile xray-foreign-single --var balancer_tag=proxy -o dist/bundles/xray
           routing-sources --root . build-profile mihomo-foreign-single --var proxy_name=EXISTING_PROXY -o dist/bundles/mihomo
           routing-sources --root . build-profile sing-box-foreign-single --var proxy_name=proxy -o dist/bundles/sing-box
+          routing-sources --root . build stash-foreign-single --var proxy_name=PROXY
+          routing-sources --root . build stash-provider-ads -o dist/stash/foreign-single/rules/ads.yaml
+          routing-sources --root . build stash-provider-bittorrent-trackers -o dist/stash/foreign-single/rules/bittorrent-trackers.yaml
+          routing-sources --root . build stash-provider-proxy-selected -o dist/stash/foreign-single/rules/proxy-selected.yaml
+          routing-sources --root . build stash-provider-direct-local -o dist/stash/foreign-single/rules/direct-local.yaml
+          routing-sources --root . build stash-provider-private-reserved -o dist/stash/foreign-single/rules/private-reserved.yaml
+          routing-sources --root . build-profile stash-foreign-single --var proxy_name=PROXY -o dist/bundles/stash
