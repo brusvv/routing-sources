@@ -506,9 +506,9 @@ def test_remnawave_response_rule_fragment_selects_the_matching_custom_template()
 
     assert set(rules) == {"MIHOMO", "STASH", "SINGBOX"}
     expected_templates = {
-        "MIHOMO": "Routing Sources Mihomo",
-        "STASH": "Routing Sources Stash",
-        "SINGBOX": "Routing Sources Sing-box",
+        "MIHOMO": "Mihomo Remnawave Foreign Single",
+        "STASH": "Stash Remnawave Foreign Single",
+        "SINGBOX": "sing-box Remnawave Foreign Single",
     }
     for response_type, expected_name in expected_templates.items():
         rule = rules[response_type]
