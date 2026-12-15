@@ -37,6 +37,10 @@ def test_catalog_discovers_one_bundle_for_each_supported_target():
         "sing-box-foreign-single-inline",
         "stash-foreign-single",
         "stash-foreign-single-inline",
+        "mihomo-remnawave-foreign-single",
+        "stash-remnawave-foreign-single",
+        "sing-box-remnawave-foreign-single",
+        "xray-remnawave-foreign-single",
     }
 
 
