@@ -71,7 +71,7 @@ def prepare_xray() -> None:
     _write_json(OUTPUT / "xray" / "config.json", config)
 
 
-def prepare_mihomo_bundle(bundle_name: str, fixture_name: str) -> None:
+def prepare_mihomo_bundle(bundle_name: str) -> None:
     bundle = _copy_bundle(bundle_name)
     config_path = bundle / "config.yaml"
     config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
@@ -105,8 +105,8 @@ def prepare_mihomo_bundle(bundle_name: str, fixture_name: str) -> None:
 
 
 def prepare_mihomo() -> None:
-    prepare_mihomo_bundle("mihomo", "mihomo")
-    prepare_mihomo_bundle("mihomo-inline", "mihomo-inline")
+    prepare_mihomo_bundle("mihomo")
+    prepare_mihomo_bundle("mihomo-inline")
 
 
 def prepare_sing_box() -> None:
