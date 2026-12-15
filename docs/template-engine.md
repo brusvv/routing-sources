@@ -60,7 +60,7 @@ Profiles declare a `delivery_mode`:
 - `sidecar-bundle`: a primary config plus external provider/rule-set files. The consumer must materialize the extra files at the configured paths; Remnawave does not turn several build artifacts into one subscription response automatically.
 - `multi-component`: several fragments that a downstream integrator must merge/assemble before using them as one native configuration.
 
-For Remnawave subscription responses, prefer the self-contained profiles: Mihomo `inline-rule-providers`, Stash `inline-rule-providers`, and sing-box `inline-route-rules`. Sidecar bundles remain useful for manual filesystem deployments or a separately hosted remote-provider design.
+For Remnawave subscription responses, prefer the self-contained profiles: Mihomo `inline-rule-providers`, Stash `inline-rules`, and sing-box `inline-route-rules`. Sidecar bundles remain useful for manual filesystem deployments or a separately hosted remote-provider design.
 
 List and build complete client bundles:
 
