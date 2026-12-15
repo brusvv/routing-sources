@@ -21,7 +21,8 @@ routing-sources list
 routing-sources build xray-foreign-single --var balancer_tag=foreign
 routing-sources build xray-foreign-single-settings
 routing-sources build xray-foreign-single-dns
-routing-sources build mihomo-foreign-single
+routing-sources build mihomo-foreign-single --var proxy_name=EXISTING_PROXY
+routing-sources build sing-box-foreign-single --var proxy_name=proxy
 pytest
 ```
 
@@ -31,7 +32,7 @@ Use `-o path/to/file.json` to write the rendered JSON artifact. Builds are offli
 
 Each template has a versioned `manifest.json` that declares its target, output, source template, typed variables and validation requirements. `@include:path/to/list.txt` expands a source list. A complete JSON string value `${variable_name}` is replaced with a type-checked JSON value; arbitrary string interpolation is intentionally not supported.
 
-The first backends are Xray JSON and Mihomo YAML. They share typed variables and source lists while keeping native output schemas separate. Legacy Clash, sing-box, Stash and app-specific adapters remain separate future targets.
+The first backends are Xray JSON, Mihomo YAML and sing-box JSON. They share typed variables and source lists while keeping native output schemas separate. Legacy Clash, Stash and app-specific adapters remain separate future targets.
 
 ## Important
 
