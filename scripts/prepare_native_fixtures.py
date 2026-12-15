@@ -139,11 +139,102 @@ def prepare_sing_box() -> None:
     prepare_sing_box_bundle("sing-box-inline")
 
 
+def prepare_mihomo_remnawave() -> None:
+    bundle = _copy_bundle("mihomo-remnawave")
+    config_path = bundle / "mihomo.yaml"
+    config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    group = next(
+        (
+            item for item in config.get("proxy-groups", [])
+            if item.get("name") == "→ Remnawave"
+        ),
+        None,
+    )
+    if group is None:
+        raise SystemExit("Remnawave Mihomo fixture is missing the injected proxy group")
+
+    dummy = {
+        "name": "NATIVE_TEST_PROXY",
+        "type": "socks5",
+        "server": "127.0.0.1",
+        "port": 1080,
+    }
+    config["proxies"] = [dummy]
+    group["proxies"] = ["NATIVE_TEST_PROXY"]
+    config_path.write_text(
+        yaml.safe_dump(config, allow_unicode=True, sort_keys=False),
+        encoding="utf-8",
+    )
+    destination = OUTPUT / "mihomo-remnawave"
+    if destination.exists():
+        shutil.rmtree(destination)
+    shutil.copytree(bundle, destination)
+
+
+def prepare_sing_box_remnawave() -> None:
+    bundle = _copy_bundle("sing-box-remnawave")
+    config_path = bundle / "sing-box.json"
+    config = _read_json(config_path)
+    selector = next(
+        (
+            item for item in config.get("outbounds", [])
+            if item.get("type") == "selector"
+        ),
+        None,
+    )
+    if selector is None or selector.get("outbounds") is not None:
+        raise SystemExit(
+            "Remnawave sing-box fixture requires selector outbounds: null"
+        )
+    selector["outbounds"] = ["native-test-proxy"]
+    config["outbounds"].append(
+        {"type": "direct", "tag": "native-test-proxy"}
+    )
+    config["inbounds"] = [
+        {
+            "type": "mixed",
+            "tag": "native-test-in",
+            "listen": "127.0.0.1",
+            "listen_port": 10086,
+        }
+    ]
+    _write_json(config_path, config)
+    destination = OUTPUT / "sing-box-remnawave"
+    if destination.exists():
+        shutil.rmtree(destination)
+    shutil.copytree(bundle, destination)
+
+
+def prepare_xray_remnawave() -> None:
+    bundle = _copy_bundle("xray-remnawave")
+    config_path = bundle / "xray.json"
+    config = _read_json(config_path)
+    directive = config.pop("remnawave", None)
+    if directive != {"addVirtualHostAsOutbound": True}:
+        raise SystemExit("Remnawave Xray fixture lost its virtual-host outbound directive")
+    config["outbounds"].insert(
+        0,
+        {
+            "tag": "proxy",
+            "protocol": "freedom",
+            "settings": {},
+        },
+    )
+    _write_json(config_path, config)
+    destination = OUTPUT / "xray-remnawave"
+    if destination.exists():
+        shutil.rmtree(destination)
+    shutil.copytree(bundle, destination)
+
+
 def main() -> None:
     OUTPUT.mkdir(parents=True, exist_ok=True)
     prepare_xray()
     prepare_mihomo()
     prepare_sing_box()
+    prepare_mihomo_remnawave()
+    prepare_sing_box_remnawave()
+    prepare_xray_remnawave()
     print(f"Native validation fixtures prepared under {OUTPUT}")
 
 
