@@ -66,7 +66,8 @@ def main(argv: Sequence[str] | None = None) -> int:
 
         selected = next((item for _, item in manifests if item.id == args.template_id), None)
         if selected is None:
-            parser.error(f"unknown template id: {args.template_id}")
+            print(f"routing-sources: error: unknown template id: {args.template_id}", file=sys.stderr)
+            return 2
         variables = _parse_variables(args)
         result = build_template(root, selected, variables)
         rendered = json.dumps(result, indent=2, ensure_ascii=False) + "\n"
