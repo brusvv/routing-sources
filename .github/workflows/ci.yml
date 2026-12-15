@@ -61,6 +61,13 @@ jobs:
           routing-sources --root . build-profile stash-remnawave-foreign-single --var proxy_group="→ Remnawave" -o dist/bundles/stash-remnawave
           routing-sources --root . build-profile sing-box-remnawave-foreign-single --var proxy_name="→ Remnawave" -o dist/bundles/sing-box-remnawave
           routing-sources --root . build-profile xray-remnawave-foreign-single -o dist/bundles/xray-remnawave
+          routing-sources --root . build-remnawave -o dist/remnawave-package
+          test -s dist/remnawave-package/mihomo/mihomo.yaml
+          test -s dist/remnawave-package/stash/stash.yaml
+          test -s dist/remnawave-package/sing-box/sing-box.json
+          test -s dist/remnawave-package/xray/xray.json
+          test -s dist/remnawave-package/response-rules.fragment.json
+          test -s dist/remnawave-package/template-catalog.json
       - name: Prepare native validation fixtures
         run: python scripts/prepare_native_fixtures.py
       - name: Install checksum-verified native core validators
