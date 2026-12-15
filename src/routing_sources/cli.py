@@ -42,7 +42,13 @@ def _parse_variables(args: argparse.Namespace) -> dict:
     for pair in args.var:
         if "=" not in pair:
             raise ValueError(f"Invalid --var value {pair!r}; expected NAME=VALUE")
-        key, value = pair.split("=", 1)
+        key, raw_value = pair.split("=", 1)
+        if not key:
+            raise ValueError(f"Invalid --var value {pair!r}; variable name is empty")
+        try:
+            value = json.loads(raw_value)
+        except json.JSONDecodeError:
+            value = raw_value
         variables[key] = value
     return variables
 
