@@ -324,6 +324,10 @@ CASES = [
         id="tracker-regex-nnm-club",
     ),
     pytest.param(
+        "bt4Xt-ru.org", None, "proxy", "default",
+        id="tracker-regex-requires-literal-dot",
+    ),
+    pytest.param(
         "tracker.opentrackr.org", None, "direct", "bittorrent-trackers",
         id="tracker-exact-match",
     ),
