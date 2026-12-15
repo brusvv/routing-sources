@@ -1,0 +1,15 @@
+{
+  "id": "sing-box-ruleset-direct-local",
+  "version": 1,
+  "name": "sing-box Local and regional direct domains Rule Set",
+  "description": "Local sing-box source-format rule-set generated from sources/domains/direct-local-new.txt.",
+  "target": "sing-box",
+  "output_type": "json",
+  "template": "templates/sing-box/foreign-single/rule-sets/direct-local.template.json",
+  "output": "dist/sing-box/foreign-single/rules/direct-local.json",
+  "variables": [],
+  "required_paths": [
+    "version",
+    "rules"
+  ]
+}
