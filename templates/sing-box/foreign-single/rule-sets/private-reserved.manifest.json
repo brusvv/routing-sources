@@ -1,0 +1,15 @@
+{
+  "id": "sing-box-ruleset-private-reserved",
+  "version": 1,
+  "name": "sing-box Private and reserved networks Rule Set",
+  "description": "Local sing-box source-format rule-set generated from sources/ip/private-reserved.txt.",
+  "target": "sing-box",
+  "output_type": "json",
+  "template": "templates/sing-box/foreign-single/rule-sets/private-reserved.template.json",
+  "output": "dist/sing-box/foreign-single/rules/private-reserved.json",
+  "variables": [],
+  "required_paths": [
+    "version",
+    "rules"
+  ]
+}
