@@ -37,9 +37,24 @@ XRAY_ZIP="$(download_and_verify \
   "$(json_value validators.xray.asset)" \
   "Xray-linux-64.zip" \
   "$(json_value validators.xray.sha256)")"
-unzip -p "$XRAY_ZIP" xray > "$BIN_DIR/xray"
+python - "$XRAY_ZIP" "$BIN_DIR/xray" <<'PY'
+import sys
+import zipfile
+from pathlib import Path
+
+archive = Path(sys.argv[1])
+destination = Path(sys.argv[2])
+with zipfile.ZipFile(archive) as zipped:
+    candidates = [
+        name for name in zipped.namelist()
+        if Path(name).name == "xray" and not name.endswith("/")
+    ]
+    if len(candidates) != 1:
+        raise SystemExit(f"Expected one Xray binary in {archive}, found: {candidates}")
+    destination.write_bytes(zipped.read(candidates[0]))
+PY
 chmod +x "$BIN_DIR/xray"
-"$BIN_DIR/xray" version | head -n 1
+"$BIN_DIR/xray" version
 
 echo "Installing pinned Mihomo validator $(json_value validators.mihomo.version)"
 MIHOMO_GZ="$(download_and_verify \
