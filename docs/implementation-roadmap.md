@@ -26,7 +26,7 @@ Last updated: 2026-12-15
 - [x] Cross-target first-match behavior fixtures for domain suffix, exact and regex matchers, IPv4/IPv6 CIDRs, policy precedence and default routing.
 - [x] Cross-check that sidecar and single-document profiles produce the same routing actions for Mihomo, sing-box and Stash.
 - [x] Corrected doubled backslash escapes in BitTorrent tracker regular expressions and removed an unscoped Mihomo-only tracker rule.
-- [x] Evidence-based Remnawave app deeplink registry for Happ, Stash, Clash Verge Rev, Karing, SFA, FlClashX, Prizrak-Box and v2rayNG.
+- [x] Evidence-based Remnawave app deeplink registry for Happ, Hiddify, Stash, Clash Verge Rev, Karing, SFA, FlClashX, Prizrak-Box and v2rayNG.
 - [x] Distinguished URI schemes from Remnawave response types (for example `clash://` imports a Mihomo profile and does not imply legacy `CLASH`).
 - [x] Documented the current Remnawave subscription-page formatter and its lack of percent-encoded placeholders; recorded the upstream type-package + frontend change proposal.
 - [x] Added `routing-sources deeplinks` with platform/status filtering and JSON output; templates remain placeholders and never contain user subscription secrets.
