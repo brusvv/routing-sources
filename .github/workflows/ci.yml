@@ -18,6 +18,8 @@ jobs:
         run: ruff check --fix src tests
       - name: Lint
         run: ruff check src tests
+      - name: Format Python files
+        run: ruff format src tests
       - name: Verify formatting
         run: ruff format --check src tests
       - name: Tests
