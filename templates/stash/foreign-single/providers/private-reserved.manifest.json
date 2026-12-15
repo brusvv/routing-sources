@@ -1,0 +1,14 @@
+{
+  "id": "stash-provider-private-reserved",
+  "version": 1,
+  "name": "Stash private reserved Rule Provider",
+  "description": "Local Stash classical YAML provider generated from sources/ip/private-reserved.txt.",
+  "target": "stash",
+  "output_type": "yaml",
+  "template": "templates/stash/foreign-single/providers/private-reserved.template.yaml",
+  "output": "dist/stash/foreign-single/rules/private-reserved.yaml",
+  "variables": [],
+  "required_paths": [
+    "payload"
+  ]
+}
