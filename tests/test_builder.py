@@ -36,6 +36,9 @@ def test_xray_routing_template_expands_sources_and_variables():
     assert "__BALANCER_TAG__" not in serialized
     assert "${" not in serialized
     assert result[3]["domain"]
+    assert result[3]["domain"][0].startswith("domain:")
+    assert result[5]["domain"][0].startswith("regexp:")
+    assert result[8]["ip"][0] == "10.0.0.0/8"
     assert result[1]["balancerTag"] == "proxy"
     assert result[-1]["balancerTag"] == "proxy"
 
