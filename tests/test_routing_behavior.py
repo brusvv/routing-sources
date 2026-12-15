@@ -126,6 +126,12 @@ def _evaluate_xray(
         10: "default",
     }
     for index, rule in enumerate(rules):
+        # The test traffic is not tagged as one of the DNS inbounds. Rules
+        # constrained only by inboundTag therefore cannot match this fixture.
+        if not any(
+            key in rule for key in ("domain", "ip", "protocol", "network", "port")
+        ):
+            continue
         if "domain" in rule and (
             domain is None
             or not any(_xray_domain_match(item, domain) for item in rule["domain"])
