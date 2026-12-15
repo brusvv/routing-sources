@@ -183,3 +183,63 @@ def test_stash_bundle_builds_config_and_all_five_rule_providers():
     assert "type" not in config["rule-providers"]["ads"]
     trackers = yaml.safe_load(by_path["rules/bittorrent-trackers.yaml"])
     assert any(rule.startswith("DOMAIN-REGEX,") for rule in trackers["payload"])
+
+
+
+def test_mihomo_profile_maps_both_remnawave_types_to_one_target():
+    profile = get_profile("mihomo-foreign-single")
+
+    assert profile.target == "mihomo"
+    assert profile.remnawave_response_types == ("MIHOMO", "CLASH")
+    assert profile.client_agents == ()
+
+
+def test_profile_accepts_arbitrary_user_defined_client_agent_names(tmp_path: Path):
+    original = json.loads(
+        (ROOT / "profiles" / "mihomo-foreign-single.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    original["client_agents"] = [
+        "My custom Android client",
+        "Desktop Agent / nightly",
+    ]
+    profile_path = tmp_path / "custom-mihomo-profile.json"
+    profile_path.write_text(json.dumps(original), encoding="utf-8")
+
+    profile = load_profile(profile_path, MANIFESTS)
+
+    assert profile.target == "mihomo"
+    assert profile.remnawave_response_types == ("MIHOMO", "CLASH")
+    assert profile.client_agents == (
+        "My custom Android client",
+        "Desktop Agent / nightly",
+    )
+
+
+def test_profile_rejects_duplicate_response_type_aliases(tmp_path: Path):
+    original = json.loads(
+        (ROOT / "profiles" / "mihomo-foreign-single.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    original["remnawave_response_types"] = ["MIHOMO", "mihomo"]
+    profile_path = tmp_path / "duplicate-response-types.json"
+    profile_path.write_text(json.dumps(original), encoding="utf-8")
+
+    with pytest.raises(ManifestError, match="duplicate value"):
+        load_profile(profile_path, MANIFESTS)
+
+
+def test_profile_rejects_duplicate_client_agent_names(tmp_path: Path):
+    original = json.loads(
+        (ROOT / "profiles" / "mihomo-foreign-single.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    original["client_agents"] = ["Example Client", "example client"]
+    profile_path = tmp_path / "duplicate-client-agents.json"
+    profile_path.write_text(json.dumps(original), encoding="utf-8")
+
+    with pytest.raises(ManifestError, match="duplicate value"):
+        load_profile(profile_path, MANIFESTS)
