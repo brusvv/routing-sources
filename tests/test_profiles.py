@@ -433,3 +433,58 @@ def test_profile_rejects_unknown_delivery_mode(tmp_path: Path):
 
     with pytest.raises(ManifestError, match="delivery_mode"):
         load_profile(profile_path, MANIFESTS)
+
+
+
+@pytest.mark.parametrize(
+    ("profile_id", "response_type", "target"),
+    [
+        ("mihomo-remnawave-foreign-single", "MIHOMO", "mihomo"),
+        ("stash-remnawave-foreign-single", "STASH", "stash"),
+        ("sing-box-remnawave-foreign-single", "SINGBOX", "sing-box"),
+        ("xray-remnawave-foreign-single", "XRAY_JSON", "xray"),
+    ],
+)
+def test_remnawave_native_profiles_are_single_document(
+    profile_id, response_type, target
+):
+    profile = get_profile(profile_id)
+    values = {"proxy_group": "→ Remnawave", "proxy_name": "→ Remnawave"}
+    artifacts = build_profile(
+        profile, MANIFESTS, ROOT, {
+            name: value
+            for name, value in values.items()
+            if any(name in artifact.variables for artifact in profile.artifacts)
+        }
+    )
+
+    assert profile.target == target
+    assert profile.delivery_mode == "single-document"
+    assert profile.remnawave_response_types == (response_type,)
+    assert len(artifacts) == 1
+    assert artifacts[0].content.strip()
+
+
+def test_remnawave_mihomo_profile_keeps_both_proxy_insertion_markers():
+    profile = get_profile("mihomo-remnawave-foreign-single")
+    artifacts = build_profile(profile, MANIFESTS, ROOT, {})
+    content = artifacts[0].content
+
+    assert content.count("proxies: # LEAVE THIS LINE!") == 2
+    config = yaml.safe_load(content)
+    assert config["proxies"] is None
+    assert config["proxy-groups"][0]["proxies"] is None
+
+
+def test_remnawave_stash_profile_keeps_both_proxy_insertion_markers():
+    profile = get_profile("stash-remnawave-foreign-single")
+    artifacts = build_profile(
+        profile, MANIFESTS, ROOT, {"proxy_group": "→ Remnawave"}
+    )
+    content = artifacts[0].content
+
+    assert content.count("proxies: # LEAVE THIS LINE!") == 2
+    config = yaml.safe_load(content)
+    assert config["proxies"] is None
+    assert config["proxy-groups"][0]["proxies"] is None
+    assert config["rules"][-1] == "MATCH,→ Remnawave"
