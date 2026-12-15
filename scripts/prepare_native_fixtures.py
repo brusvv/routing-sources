@@ -1,0 +1,137 @@
+"""Prepare complete, offline fixtures for pinned native core validators."""
+
+from __future__ import annotations
+
+import json
+import shutil
+from pathlib import Path
+
+import yaml
+
+
+ROOT = Path(__file__).resolve().parents[1]
+BUNDLES = ROOT / "dist" / "bundles"
+OUTPUT = ROOT / "dist" / "native-fixtures"
+
+
+def _read_json(path: Path):
+    with path.open(encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def _write_json(path: Path, value) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        json.dumps(value, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+
+
+def _copy_bundle(name: str) -> Path:
+    source = BUNDLES / name
+    if not source.is_dir():
+        raise SystemExit(f"Missing generated bundle: {source}")
+    destination = OUTPUT / name
+    if destination.exists():
+        shutil.rmtree(destination)
+    shutil.copytree(source, destination)
+    return destination
+
+
+def prepare_xray() -> None:
+    bundle = BUNDLES / "xray"
+    rules = _read_json(bundle / "routing" / "rules.json")
+    routing_settings = _read_json(bundle / "routing" / "settings.json")
+    dns = _read_json(bundle / "dns" / "config.json")
+
+    config = {
+        "log": {"loglevel": "warning"},
+        "inbounds": [
+            {
+                "tag": "native-test-in",
+                "listen": "127.0.0.1",
+                "port": 10085,
+                "protocol": "socks",
+                "settings": {"auth": "noauth", "udp": True},
+            }
+        ],
+        "outbounds": [
+            {"tag": "direct", "protocol": "freedom", "settings": {}},
+            {"tag": "block", "protocol": "blackhole", "settings": {}},
+            {"tag": "dns-out", "protocol": "dns", "settings": {}},
+            {"tag": "proxy", "protocol": "freedom", "settings": {}},
+        ],
+        "routing": {
+            **routing_settings,
+            "rules": rules,
+            "balancers": [{"tag": "proxy", "selector": ["proxy"]}],
+        },
+        "dns": dns,
+    }
+    _write_json(OUTPUT / "xray" / "config.json", config)
+
+
+def prepare_mihomo() -> None:
+    bundle = _copy_bundle("mihomo")
+    config_path = bundle / "config.yaml"
+    config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    if not isinstance(config, dict):
+        raise SystemExit("Generated Mihomo config must be a YAML object")
+
+    group = next(
+        (
+            item for item in config.get("proxy-groups", [])
+            if item.get("name") == "PROXY"
+        ),
+        None,
+    )
+    if group is None or group.get("proxies") != ["EXISTING_PROXY"]:
+        raise SystemExit("Mihomo fixture expects the EXISTING_PROXY profile variable")
+
+    config["proxies"] = [
+        {
+            "name": "EXISTING_PROXY",
+            "type": "socks5",
+            "server": "127.0.0.1",
+            "port": 1080,
+        }
+    ]
+    config_path.write_text(
+        yaml.safe_dump(config, allow_unicode=True, sort_keys=False),
+        encoding="utf-8",
+    )
+
+
+def prepare_sing_box() -> None:
+    bundle = _copy_bundle("sing-box")
+    config_path = bundle / "config.json"
+    config = _read_json(config_path)
+    proxy_tag = config.get("route", {}).get("final")
+    if not isinstance(proxy_tag, str) or not proxy_tag:
+        raise SystemExit("sing-box fixture requires route.final to reference a proxy tag")
+
+    config["inbounds"] = [
+        {
+            "type": "mixed",
+            "tag": "native-test-in",
+            "listen": "127.0.0.1",
+            "listen_port": 10086,
+        }
+    ]
+    config["outbounds"] = [
+        {"type": "direct", "tag": "direct"},
+        {"type": "direct", "tag": proxy_tag},
+    ]
+    _write_json(config_path, config)
+
+
+def main() -> None:
+    OUTPUT.mkdir(parents=True, exist_ok=True)
+    prepare_xray()
+    prepare_mihomo()
+    prepare_sing_box()
+    print(f"Native validation fixtures prepared under {OUTPUT}")
+
+
+if __name__ == "__main__":
+    main()
