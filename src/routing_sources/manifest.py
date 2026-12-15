@@ -81,12 +81,33 @@ def load_manifest(path: Path) -> TemplateManifest:
         source = item.get("source", "value")
         if source not in _ALLOWED_VARIABLE_SOURCES:
             _fail(f"Manifest {template_id}: unsupported source for {name!r}")
+        required = item.get("required", True)
+        if not isinstance(required, bool):
+            _fail(f"Manifest {template_id}: required for {name!r} must be boolean")
+        default = item.get("default")
+        if default is not None:
+            valid_default = (
+                (kind == "string" and isinstance(default, str))
+                or (kind == "boolean" and isinstance(default, bool))
+                or (
+                    kind == "integer"
+                    and isinstance(default, int)
+                    and not isinstance(default, bool)
+                )
+                or (
+                    kind == "number"
+                    and isinstance(default, (int, float))
+                    and not isinstance(default, bool)
+                )
+            )
+            if not valid_default:
+                _fail(f"Manifest {template_id}: default for {name!r} must have type {kind}")
         variables.append(
             Variable(
                 name=name,
                 type=kind,
-                required=bool(item.get("required", True)),
-                default=item.get("default"),
+                required=required,
+                default=default,
                 description=str(item.get("description", "")),
                 source=source,
             )
@@ -96,6 +117,8 @@ def load_manifest(path: Path) -> TemplateManifest:
     for key in ("name", "target", "output", "template"):
         if not isinstance(raw.get(key), str) or not raw[key]:
             _fail(f"Manifest {template_id}: {key} must be a non-empty string")
+    if not isinstance(raw.get("variables", []), list):
+        _fail(f"Manifest {template_id}: variables must be a list")
 
     for key in ("required_paths", "required_tags"):
         if not isinstance(raw.get(key, []), list) or not all(
