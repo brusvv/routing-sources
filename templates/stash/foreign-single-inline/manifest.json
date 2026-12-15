@@ -1,0 +1,23 @@
+{
+  "id": "stash-foreign-single-inline",
+  "version": 1,
+  "name": "Stash Foreign Single Inline",
+  "description": "Self-contained Stash YAML fragment using type:inline classical rule providers; no sidecar files are required.",
+  "target": "stash",
+  "output_type": "yaml",
+  "template": "templates/stash/foreign-single-inline/config.template.yaml",
+  "output": "dist/stash/foreign-single-inline/config.yaml",
+  "variables": [
+    {
+      "name": "proxy_name",
+      "type": "string",
+      "required": true,
+      "description": "Existing Stash proxy or proxy-group tag selected by this profile."
+    }
+  ],
+  "required_paths": [
+    "rules",
+    "proxy-groups",
+    "rule-providers"
+  ]
+}
