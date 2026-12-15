@@ -1,0 +1,19 @@
+{
+  "id": "xray-remnawave-foreign-single",
+  "version": 1,
+  "name": "Xray Remnawave Foreign Single",
+  "target": "xray",
+  "feature_preset": "remnawave-virtual-host-outbound",
+  "delivery_mode": "single-document",
+  "remnawave_response_types": [
+    "XRAY_JSON"
+  ],
+  "client_agents": [],
+  "artifacts": [
+    {
+      "template_id": "xray-remnawave-foreign-single",
+      "path": "xray.json",
+      "variables": []
+    }
+  ]
+}
