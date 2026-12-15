@@ -1,0 +1,12 @@
+{
+  "id": "mihomo-foreign-single",
+  "version": 1,
+  "name": "Mihomo Foreign Single Routing",
+  "description": "Native Mihomo YAML routing profile with rule-provider references.",
+  "target": "mihomo",
+  "output_type": "yaml",
+  "template": "templates/mihomo/foreign-single/config.template.yaml",
+  "output": "dist/mihomo/foreign-single/config.yaml",
+  "variables": [],
+  "required_paths": ["rules", "proxy-groups"]
+}
