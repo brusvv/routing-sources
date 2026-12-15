@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "integration": "Remnawave subscription templates",
+  "description": "Machine-readable index of routing-sources profiles that preserve Remnawave panel injection points. The profile artifact is one template document; Remnawave still injects user-specific proxies/outbounds.",
+  "templates": [
+    {
+      "id": "mihomo-remnawave-foreign-single",
+      "display_name": "Mihomo Remnawave Foreign Single",
+      "target": "mihomo",
+      "response_type": "MIHOMO",
+      "profile": "profiles/mihomo-remnawave-foreign-single.json",
+      "manifest": "templates/mihomo/remnawave/foreign-single/manifest.json",
+      "template": "templates/mihomo/remnawave/foreign-single/config.template.yaml",
+      "built_artifact": "mihomo.yaml",
+      "insertion_points": [
+        {
+          "path": "proxies",
+          "kind": "yaml-comment-marker",
+          "marker": "proxies: # LEAVE THIS LINE!"
+        },
+        {
+          "path": "proxy-groups[name=→ Remnawave].proxies",
+          "kind": "yaml-comment-marker",
+          "marker": "proxies: # LEAVE THIS LINE!"
+        }
+      ],
+      "feature_preset": "remnawave-inline-rule-providers",
+      "native_validation": "mihomo"
+    },
+    {
+      "id": "stash-remnawave-foreign-single",
+      "display_name": "Stash Remnawave Foreign Single",
+      "target": "stash",
+      "response_type": "STASH",
+      "profile": "profiles/stash-remnawave-foreign-single.json",
+      "manifest": "templates/stash/remnawave/foreign-single/manifest.json",
+      "template": "templates/stash/remnawave/foreign-single/config.template.yaml",
+      "built_artifact": "stash.yaml",
+      "insertion_points": [
+        {
+          "path": "proxies",
+          "kind": "yaml-comment-marker",
+          "marker": "proxies: # LEAVE THIS LINE!"
+        },
+        {
+          "path": "proxy-groups[name=→ Remnawave].proxies",
+          "kind": "yaml-comment-marker",
+          "marker": "proxies: # LEAVE THIS LINE!"
+        }
+      ],
+      "feature_preset": "remnawave-native-rules",
+      "native_validation": "structural-only"
+    },
+    {
+      "id": "sing-box-remnawave-foreign-single",
+      "display_name": "sing-box Remnawave Foreign Single",
+      "target": "sing-box",
+      "response_type": "SINGBOX",
+      "profile": "profiles/sing-box-remnawave-foreign-single.json",
+      "manifest": "templates/sing-box/remnawave/foreign-single/manifest.json",
+      "template": "templates/sing-box/remnawave/foreign-single/config.template.json",
+      "built_artifact": "sing-box.json",
+      "insertion_points": [
+        {
+          "path": "outbounds[tag=→ Remnawave].outbounds",
+          "kind": "json-null-placeholder",
+          "value": null
+        }
+      ],
+      "feature_preset": "remnawave-selector-injection",
+      "native_validation": "sing-box"
+    },
+    {
+      "id": "xray-remnawave-foreign-single",
+      "display_name": "Xray Remnawave Foreign Single",
+      "target": "xray",
+      "response_type": "XRAY_JSON",
+      "minimum_remnawave_version": "2.6.3",
+      "profile": "profiles/xray-remnawave-foreign-single.json",
+      "manifest": "templates/xray/remnawave/foreign-single/manifest.json",
+      "template": "templates/xray/remnawave/foreign-single/config.template.json",
+      "built_artifact": "xray.json",
+      "insertion_points": [
+        {
+          "path": "remnawave.addVirtualHostAsOutbound",
+          "kind": "json-directive",
+          "value": true
+        },
+        {
+          "path": "outbounds[tag=proxy]",
+          "kind": "panel-generated-outbound",
+          "generated_by": "addVirtualHostAsOutbound"
+        }
+      ],
+      "feature_preset": "remnawave-virtual-host-outbound",
+      "native_validation": "xray"
+    }
+  ],
+  "response_rule_fragment": {
+    "path": "integrations/remnawave/response-rules-foreign-single.fragment.json",
+    "selects_templates_for": [
+      "MIHOMO",
+      "STASH",
+      "SINGBOX"
+    ],
+    "note": "Merge/replace corresponding default rules or place this fragment before them; do not replace the Browser or Base64 fallback rules. XRAY_JSON is intentionally not assigned a generic User-Agent regex."
+  },
+  "build_commands": [
+    "routing-sources build-profile mihomo-remnawave-foreign-single -o dist/remnawave/mihomo",
+    "routing-sources build-profile stash-remnawave-foreign-single --var proxy_group='→ Remnawave' -o dist/remnawave/stash",
+    "routing-sources build-profile sing-box-remnawave-foreign-single --var proxy_name='→ Remnawave' -o dist/remnawave/sing-box",
+    "routing-sources build-profile xray-remnawave-foreign-single -o dist/remnawave/xray"
+  ],
+  "validation": {
+    "ci_simulates_panel_injection": true,
+    "real_panel_staging_test": false,
+    "notes": "The native fixtures validate a representative post-injection config. They do not execute the Remnawave Panel backend."
+  }
+}
