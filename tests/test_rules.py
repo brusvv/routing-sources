@@ -1,5 +1,3 @@
-from pathlib import Path
-
 import pytest
 
 from routing_sources.errors import BuildError
