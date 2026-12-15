@@ -44,7 +44,7 @@ The current backends are Xray JSON, Mihomo YAML, Stash YAML and current sing-box
 
 ## Important
 
-- Remnawave `MIHOMO` and `CLASH` response types share the `mihomo` target in this project; do not create a second Clash serializer for client-name differences.
+- Modern Clash-branded clients using the Mihomo core should receive the Remnawave `MIHOMO` response type. The separate legacy `CLASH` response format is not implemented.
 - Source lists are not universal threat-intelligence feeds. Review provenance, duplicates, overlaps and policy order.
 - A successful build validates repository-level structure, not compatibility with every deployed core version. Run a version-pinned native validator and representative route tests before deployment.
 - Consumers should pin this repository to an immutable commit or release. Do not fetch a moving branch in production.
