@@ -28,11 +28,12 @@ def get_profile(profile_id):
 def test_catalog_discovers_one_bundle_for_each_supported_target():
     profiles = discover_profiles(ROOT / "profiles", MANIFESTS)
 
-    assert {profile.target for _, profile in profiles} == {"xray", "mihomo", "sing-box"}
+    assert {profile.target for _, profile in profiles} == {"xray", "mihomo", "sing-box", "stash"}
     assert {profile.id for _, profile in profiles} == {
         "xray-foreign-single",
         "mihomo-foreign-single",
         "sing-box-foreign-single",
+        "stash-foreign-single",
     }
 
 
@@ -160,3 +161,25 @@ def test_profile_rejects_file_directory_path_collisions(tmp_path: Path):
 
     with pytest.raises(ManifestError, match="conflicting artifact path"):
         load_profile(profile_path, MANIFESTS)
+
+
+def test_stash_bundle_builds_config_and_all_five_rule_providers():
+    profile = get_profile("stash-foreign-single")
+    artifacts = build_profile(
+        profile, MANIFESTS, ROOT, {"proxy_name": "MY_STASH_OUTBOUND"}
+    )
+    by_path = {artifact.path: artifact.content for artifact in artifacts}
+
+    assert len(artifacts) == 6
+    config = yaml.safe_load(by_path["config.yaml"])
+    assert config["proxy-groups"][0]["proxies"] == ["MY_STASH_OUTBOUND"]
+    assert set(config["rule-providers"]) == {
+        "ads",
+        "bittorrent-trackers",
+        "proxy-selected",
+        "direct-local",
+        "private-reserved",
+    }
+    assert "type" not in config["rule-providers"]["ads"]
+    trackers = yaml.safe_load(by_path["rules/bittorrent-trackers.yaml"])
+    assert any(rule.startswith("DOMAIN-REGEX,") for rule in trackers["payload"])
