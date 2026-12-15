@@ -1,0 +1,24 @@
+{
+  "id": "stash-remnawave-foreign-single",
+  "version": 1,
+  "name": "Stash Remnawave Foreign Single",
+  "description": "Remnawave-native STASH subscription template. Preserves the panel's proxy insertion markers and expands routing sources into native Stash rules.",
+  "target": "stash",
+  "output_type": "yaml",
+  "template": "templates/stash/remnawave/foreign-single/config.template.yaml",
+  "output": "dist/remnawave/stash/config.yaml",
+  "variables": [
+    {
+      "name": "proxy_group",
+      "type": "string",
+      "required": false,
+      "default": "→ Remnawave",
+      "description": "Outbound/proxy-group name injected by the Remnawave template."
+    }
+  ],
+  "required_paths": [
+    "proxies",
+    "proxy-groups",
+    "rules"
+  ]
+}
