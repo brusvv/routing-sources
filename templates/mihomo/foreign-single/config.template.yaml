@@ -1,0 +1,21 @@
+# Mihomo native configuration fragment. Merge into the user's complete config.
+mixed-port: 7890
+allow-lan: false
+mode: rule
+log-level: warning
+ipv6: true
+
+proxies: []
+proxy-groups:
+  - name: PROXY
+    type: select
+    proxies:
+      - DIRECT
+
+rules:
+  - RULE-SET,ads,REJECT
+  - RULE-SET,torrent,DIRECT
+  - RULE-SET,proxy-selected,PROXY
+  - RULE-SET,local,DIRECT
+  - RULE-SET,private-ip,DIRECT
+  - MATCH,PROXY
