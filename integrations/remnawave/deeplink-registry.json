@@ -231,6 +231,40 @@
       "default_response_rule": "Mihomo Clients"
     },
     {
+      "id": "hiddify",
+      "name": "Hiddify",
+      "platforms": [
+        "android",
+        "androidTV",
+        "ios",
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "deeplink_template": "hiddify://import/{{SUBSCRIPTION_LINK}}",
+      "current_remnawave_default_template": "hiddify://import/{{SUBSCRIPTION_LINK}}",
+      "uri_component": "path",
+      "encoding": "raw-path",
+      "template_engine_status": "ready",
+      "evidence": "client-official-url-scheme-docs-and-current-remnawave-default-template",
+      "core_target": "sing-box",
+      "response_type": "XRAY_BASE64",
+      "default_response_rule": "Fallback Base64",
+      "sources": [
+        "https://hiddify.com/app/URL-Scheme/",
+        "https://hiddify.com/app/How-to-install-Hiddify-app/",
+        "https://github.com/remnawave/templates/blob/main/remnawave-default/subscription-page/subscription-page-default-config.json",
+        "https://github.com/remnawave/templates/blob/main/remnawave-default/response-rules/srr-default-config.json"
+      ],
+      "notes": [
+        "The official Hiddify app documentation recommends hiddify://import/<sublink>#<name> as the link that opens the app; the older install-sub/install-config query forms are listed as deprecated or for manual clipboard import.",
+        "The subscription URL is carried as a path-style sublink, so the current raw SUBSCRIPTION_LINK placeholder can be used with the ordinary Remnawave subscription URL shape.",
+        "Hiddify is built on sing-box and supports Xray/V2ray, Clash/Mihomo and sing-box subscription formats. The current Remnawave default Response Rules do not contain a dedicated Hiddify match, so it falls through to XRAY_BASE64.",
+        "This repository generates Xray JSON, not XRAY_BASE64 share-link output; the deep link may still work with the panel's default Base64 response, but that response is outside this repository's template targets.",
+        "The official install guide covers iOS, Android, Windows, macOS and Linux; Android TV availability is also listed by the Android app distribution."
+      ]
+    },
+    {
       "id": "v2rayng",
       "name": "v2rayNG",
       "platforms": [
@@ -279,10 +313,6 @@
     {
       "id": "clash-mi",
       "reason": "Listed in Remnawave subscription-page app-config with a clash:// URI template, but a current first-party import specification and exact core/response mapping were not verified in this review."
-    },
-    {
-      "id": "vpn4tv-hiddify",
-      "reason": "Listed in Remnawave's Android TV guide with hiddify://import/, but a current first-party scheme specification and actual response format were not verified in this review."
     }
   ],
   "review_snapshot": {
@@ -296,7 +326,8 @@
       "SagerNet/sing-box-for-android": "8a3823d24d83290c7720899f26d1451c209107d1",
       "flclashx/FlClashX": "64d0ef0b758f6b466478cd9b38611c569b483133",
       "2dust/v2rayNG": "200225f77bafeed77e6662df970fe064433fd08b",
-      "remnawave/backend": "6853666801d6d1925b6aec55824106100485777a"
+      "remnawave/backend": "6853666801d6d1925b6aec55824106100485777a",
+      "hiddify/hiddify.com": "dab2fd0223e9ce148985381610d74c5dd0fa78e5"
     },
     "note": "These are source snapshots inspected for this registry review, not client release/version pins."
   },
