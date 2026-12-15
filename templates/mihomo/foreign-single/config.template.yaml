@@ -10,7 +10,7 @@ proxy-groups:
   - name: PROXY
     type: select
     proxies:
-      - DIRECT
+      - ${proxy_name}
 
 rules:
   - DOMAIN-SUFFIX,localhost,DIRECT
