@@ -8,7 +8,7 @@ Reusable routing sources and deterministic rule-template builds for multiple cli
 - `sources/ip/`: CIDR ranges, one per line.
 - `templates/<target>/`: versioned target-specific templates and manifests.
 - `src/routing_sources/`: offline template catalog and build CLI.
-- `docs/`: source provenance, validation, template-engine contract and [client/target compatibility matrix](docs/client-target-matrix.md).
+- `docs/`: source provenance, validation, template-engine contract and [client/target compatibility matrix](docs/client-target-matrix.md). The [Remnawave deeplink registry and integration notes](docs/deeplinks.md) document app-import URI schemes separately from core response formats.
 - `tests/`: isolated build and security tests.
 
 ## Quick start
