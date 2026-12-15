@@ -5,8 +5,10 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 from typing import Any
+
+import yaml
 
 from .builder import build_template
 from .errors import BuildError, ManifestError
@@ -41,7 +43,7 @@ def _validate_artifact_path(value: Any, profile_id: str) -> str:
     if not isinstance(value, str) or not value:
         raise ManifestError(f"Profile {profile_id}: artifact path must be a non-empty string")
     path = PurePosixPath(value)
-    if path.is_absolute() or any(part in {"", ".", ".."} for part in path.parts):
+    if not path.parts or path.is_absolute() or any(part in {"", ".", ".."} for part in path.parts):
         raise ManifestError(f"Profile {profile_id}: unsafe artifact path: {value!r}")
     if "\\" in value or ":" in value:
         raise ManifestError(f"Profile {profile_id}: unsafe artifact path: {value!r}")
@@ -104,12 +106,27 @@ def load_profile(path, manifests: dict[str, TemplateManifest]) -> BuildProfile:
             raise ManifestError(
                 f"Profile {profile_id}: variables for {template_id} must be a list of names"
             )
+        if len(variable_names) != len(set(variable_names)):
+            raise ManifestError(
+                f"Profile {profile_id}: duplicate variable reference for {template_id}"
+            )
         declared = {variable.name for variable in manifest.variables}
         unknown = sorted(set(variable_names) - declared)
         if unknown:
             raise ManifestError(
                 f"Profile {profile_id}: undeclared variable(s) for {template_id}: "
                 f"{', '.join(unknown)}"
+            )
+        required = {
+            variable.name
+            for variable in manifest.variables
+            if variable.required and variable.default is None
+        }
+        missing = sorted(required - set(variable_names))
+        if missing:
+            raise ManifestError(
+                f"Profile {profile_id}: required variable(s) not mapped for {template_id}: "
+                f"{', '.join(missing)}"
             )
         artifacts.append(
             ProfileArtifact(
@@ -169,8 +186,6 @@ def build_profile(
             if name in supplied
         }
         document = build_template(repo_root, manifest, variables)
-        import yaml
-
         if manifest.output_type == "yaml":
             rendered = yaml.safe_dump(
                 document, allow_unicode=True, sort_keys=False
