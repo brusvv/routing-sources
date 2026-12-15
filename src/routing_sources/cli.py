@@ -58,6 +58,14 @@ def make_parser() -> argparse.ArgumentParser:
     )
     profile.add_argument("--var", action="append", default=[], metavar="NAME=VALUE")
     profile.add_argument("--var-file", help="JSON object containing profile variables")
+
+    remnawave = commands.add_parser(
+        "build-remnawave",
+        help="Build all Remnawave-native templates and integration files",
+    )
+    remnawave.add_argument(
+        "-o", "--output-dir", required=True, help="Directory for the complete Remnawave package"
+    )
     return parser
 
 
@@ -82,20 +90,24 @@ def _parse_variables(args: argparse.Namespace) -> dict:
     return variables
 
 
-def _write_profile_artifacts(output_dir: Path, artifacts) -> list[Path]:
-    """Write a previously built bundle while refusing path/symlink escapes."""
+def _write_output_files(output_dir: Path, files: list[tuple[str, str]]) -> list[Path]:
+    """Write a complete artifact set while refusing path/symlink escapes and collisions."""
     root = output_dir.resolve()
     destinations: list[tuple[Path, str]] = []
-    for artifact in artifacts:
-        destination = root.joinpath(*Path(artifact.path).parts)
+    seen: set[Path] = set()
+    for relative, content in files:
+        destination = root.joinpath(*Path(relative).parts)
         resolved = destination.resolve()
         try:
             resolved.relative_to(root)
         except ValueError as exc:
             raise ValueError(
-                f"Profile artifact path escapes output directory: {artifact.path}"
+                f"Artifact path escapes output directory: {relative}"
             ) from exc
-        destinations.append((resolved, artifact.content))
+        if resolved in seen:
+            raise ValueError(f"Duplicate artifact output path: {relative}")
+        seen.add(resolved)
+        destinations.append((resolved, content))
 
     written: list[Path] = []
     for destination, content in destinations:
@@ -103,6 +115,13 @@ def _write_profile_artifacts(output_dir: Path, artifacts) -> list[Path]:
         destination.write_text(content, encoding="utf-8")
         written.append(destination)
     return written
+
+
+def _write_profile_artifacts(output_dir: Path, artifacts) -> list[Path]:
+    """Write a previously built bundle while refusing path/symlink escapes."""
+    return _write_output_files(
+        output_dir, [(artifact.path, artifact.content) for artifact in artifacts]
+    )
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -161,6 +180,48 @@ def main(argv: Sequence[str] | None = None) -> int:
                     f"{default_rule:24} {client['template_engine_status']:36} "
                     f"{client['deeplink_template']}"
                 )
+            return 0
+
+        if args.command == "build-remnawave":
+            selected_ids = {
+                "mihomo-remnawave-foreign-single": "mihomo",
+                "stash-remnawave-foreign-single": "stash",
+                "sing-box-remnawave-foreign-single": "sing-box",
+                "xray-remnawave-foreign-single": "xray",
+            }
+            profile_items = discover_profiles(root / "profiles", manifests)
+            profiles = {profile.id: profile for _, profile in profile_items}
+            missing = sorted(set(selected_ids) - set(profiles))
+            if missing:
+                raise ValueError(
+                    f"Missing Remnawave profile(s): {', '.join(missing)}"
+                )
+
+            files: list[tuple[str, str]] = []
+            for profile_id, subdirectory in selected_ids.items():
+                profile = profiles[profile_id]
+                artifacts = build_profile(profile, manifests, root, {})
+                for artifact in artifacts:
+                    files.append(
+                        (f"{subdirectory}/{artifact.path}", artifact.content)
+                    )
+
+            integration_dir = root / "integrations" / "remnawave"
+            packaged_files = [
+                ("response-rules.fragment.json", "response-rules-foreign-single.fragment.json"),
+                ("template-catalog.json", "template-catalog.json"),
+                ("deeplink-registry.json", "deeplink-registry.json"),
+                ("README.md", "remnawave-integration.md"),
+            ]
+            for output_name, source_name in packaged_files:
+                source = integration_dir / source_name
+                files.append(
+                    (output_name, source.read_text(encoding="utf-8"))
+                )
+
+            written = _write_output_files(Path(args.output_dir), files)
+            for output_path in written:
+                print(output_path)
             return 0
 
         variables = _parse_variables(args)
