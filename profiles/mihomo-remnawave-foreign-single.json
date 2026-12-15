@@ -1,0 +1,19 @@
+{
+  "id": "mihomo-remnawave-foreign-single",
+  "version": 1,
+  "name": "Mihomo Remnawave Foreign Single",
+  "target": "mihomo",
+  "feature_preset": "remnawave-inline-rule-providers",
+  "delivery_mode": "single-document",
+  "remnawave_response_types": [
+    "MIHOMO"
+  ],
+  "client_agents": [],
+  "artifacts": [
+    {
+      "template_id": "mihomo-remnawave-foreign-single",
+      "path": "mihomo.yaml",
+      "variables": []
+    }
+  ]
+}
