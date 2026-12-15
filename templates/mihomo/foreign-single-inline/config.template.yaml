@@ -1,4 +1,4 @@
-# Self-contained Mihomo YAML fragment; all rules are embedded inline.
+# Self-contained Mihomo YAML fragment; all provider payloads are embedded.
 mode: rule
 log-level: warning
 ipv6: true
@@ -10,10 +10,46 @@ proxy-groups:
     proxies:
       - ${proxy_name}
 
+rule-providers:
+  ads:
+    type: inline
+    behavior: classical
+    format: yaml
+    payload:
+      - "@include:sources/domains/block-ads-telemetry-new.txt|mihomo-classical-domain"
+  bittorrent-trackers:
+    type: inline
+    behavior: classical
+    format: yaml
+    payload:
+      - "@include:sources/domains/bittorrent-trackers-new.txt|mihomo-classical-domain"
+  proxy-selected:
+    type: inline
+    behavior: classical
+    format: yaml
+    payload:
+      - "@include:sources/domains/proxy-selected-new.txt|mihomo-classical-domain"
+  direct-local:
+    type: inline
+    behavior: classical
+    format: yaml
+    payload:
+      - "@include:sources/domains/direct-local-new.txt|mihomo-classical-domain"
+  private-reserved:
+    type: inline
+    behavior: classical
+    format: yaml
+    payload:
+      - "@include:sources/ip/private-reserved.txt|mihomo-classical-ip"
+
 rules:
-  - "@include:sources/domains/block-ads-telemetry-new.txt|mihomo-rule-reject"
-  - "@include:sources/domains/bittorrent-trackers-new.txt|mihomo-rule-direct"
-  - "@include:sources/domains/proxy-selected-new.txt|mihomo-rule-proxy"
-  - "@include:sources/domains/direct-local-new.txt|mihomo-rule-direct"
-  - "@include:sources/ip/private-reserved.txt|mihomo-ip-direct"
+  - DOMAIN-SUFFIX,localhost,DIRECT
+  - DOMAIN-SUFFIX,local,DIRECT
+  - DOMAIN-SUFFIX,lan,DIRECT
+  - DOMAIN-SUFFIX,home.arpa,DIRECT
+  - RULE-SET,ads,REJECT
+  - RULE-SET,bittorrent-trackers,DIRECT
+  - RULE-SET,proxy-selected,PROXY
+  - RULE-SET,direct-local,DIRECT
+  - RULE-SET,private-reserved,DIRECT
   - MATCH,PROXY
