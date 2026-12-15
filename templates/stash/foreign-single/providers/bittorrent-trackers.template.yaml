@@ -1,0 +1,2 @@
+payload:
+  - "@include:sources/domains/bittorrent-trackers-new.txt|stash-classical-domain"
