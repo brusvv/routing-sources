@@ -620,6 +620,7 @@ def test_build_remnawave_command_creates_complete_transfer_package(tmp_path, cap
         "template-catalog.json",
         "deeplink-registry.json",
         "README.md",
+        "STAGING-CHECKLIST.md",
     }
     assert {str(Path(path).relative_to(output_dir)) for path in written} == expected
 
@@ -660,6 +661,11 @@ def test_build_remnawave_command_creates_complete_transfer_package(tmp_path, cap
         (output_dir / "deeplink-registry.json").read_text(encoding="utf-8")
     )
     assert len(registry["clients"]) >= 9
+    checklist = (output_dir / "STAGING-CHECKLIST.md").read_text(
+        encoding="utf-8"
+    )
+    assert "real Remnawave Panel" in checklist
+    assert "have **not** been performed" in checklist
 
 
 def test_build_remnawave_command_rejects_output_directory_escape(tmp_path):
