@@ -1,0 +1,21 @@
+{
+  "id": "sing-box-remnawave-foreign-single",
+  "version": 1,
+  "name": "sing-box Remnawave Foreign Single",
+  "target": "sing-box",
+  "feature_preset": "remnawave-selector-injection",
+  "delivery_mode": "single-document",
+  "remnawave_response_types": [
+    "SINGBOX"
+  ],
+  "client_agents": [],
+  "artifacts": [
+    {
+      "template_id": "sing-box-remnawave-foreign-single",
+      "path": "sing-box.json",
+      "variables": [
+        "proxy_name"
+      ]
+    }
+  ]
+}
