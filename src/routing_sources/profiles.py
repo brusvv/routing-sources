@@ -8,9 +8,7 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-import yaml
-
-from .builder import build_template
+from .builder import build_template, serialize_document
 from .errors import BuildError, ManifestError
 from .manifest import TemplateManifest
 
@@ -269,11 +267,6 @@ def build_profile(
             if name in supplied
         }
         document = build_template(repo_root, manifest, variables)
-        if manifest.output_type == "yaml":
-            rendered = yaml.safe_dump(
-                document, allow_unicode=True, sort_keys=False
-            )
-        else:
-            rendered = json.dumps(document, indent=2, ensure_ascii=False) + "\n"
+        rendered = serialize_document(document, manifest.output_type)
         built.append(BuiltArtifact(path=artifact.path, content=rendered))
     return built
