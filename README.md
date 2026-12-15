@@ -51,7 +51,7 @@ Build the four panel-native templates, their Response Rule fragment, machine-rea
 routing-sources build-remnawave -o dist/remnawave-package
 ```
 
-See [Remnawave integration instructions](integrations/remnawave/remnawave-integration.md) before uploading the templates. The generated package does not configure a live panel or change Response Rules.
+See [Remnawave integration instructions](integrations/remnawave/remnawave-integration.md) before uploading the templates. The generated package does not configure a live panel or change Response Rules. It also includes a [staging verification checklist](integrations/remnawave/staging-verification-checklist.md); repository CI does not claim that a real Panel test has been performed.
 
 ## Template engine v0.1
 
