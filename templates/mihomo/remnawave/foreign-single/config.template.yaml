@@ -47,7 +47,7 @@ rules:
   - DOMAIN-SUFFIX,home.arpa,DIRECT
   - RULE-SET,ads,REJECT
   - RULE-SET,bittorrent-trackers,DIRECT
-  - RULE-SET,proxy-selected,"→ Remnawave"
+  - RULE-SET,proxy-selected,→ Remnawave
   - RULE-SET,direct-local,DIRECT
   - RULE-SET,private-reserved,DIRECT
-  - MATCH,"→ Remnawave"
+  - MATCH,→ Remnawave
