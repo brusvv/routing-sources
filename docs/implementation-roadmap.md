@@ -19,7 +19,7 @@ Last updated: 2026-12-15
 - [x] sing-box `local-source-rule-sets` sidecar bundle.
 - [x] sing-box `inline-route-rules` single-document profile using native action-based rules.
 - [x] Stash `local-rule-providers` sidecar bundle.
-- [x] Stash `inline-rule-providers` single-document profile. Stash documents inline rule sets for iOS/tvOS 3.6+ and macOS 4.3+.
+- [x] Stash `inline-rules` single-document profile using native domain/IP routing rules (no inline classical provider assumption).
 - [x] Custom `client_agents` names and profile-level `feature_preset` metadata.
 - [x] Remnawave compatibility metadata restricted to single-response profiles; sidecar bundles are not presented as directly deliverable subscriptions.
 - [x] Checksum-pinned native validation for Xray 26.11.9, Mihomo 1.19.35 and sing-box 1.14.9.
