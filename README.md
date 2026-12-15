@@ -8,7 +8,7 @@ Reusable routing sources and deterministic rule-template builds for multiple cli
 - `sources/ip/`: CIDR ranges, one per line.
 - `templates/<target>/`: versioned target-specific templates and manifests.
 - `src/routing_sources/`: offline template catalog and build CLI.
-- `docs/`: source provenance, validation and template-engine contract.
+- `docs/`: source provenance, validation, template-engine contract and [client/target compatibility matrix](docs/client-target-matrix.md).
 - `tests/`: isolated build and security tests.
 
 ## Quick start
