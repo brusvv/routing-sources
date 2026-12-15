@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ipaddress
 import json
 import re
 from pathlib import Path
@@ -101,9 +102,12 @@ def _mihomo_rule(entry: str, policy: str, source: str) -> str:
 
 
 def _mihomo_ip_rule(entry: str, policy: str, source: str) -> str:
-    if "/" not in entry:
-        raise BuildError(f"Invalid CIDR in {source}: {entry}")
-    return f"IP-CIDR,{entry},{policy}"
+    try:
+        network = ipaddress.ip_network(entry, strict=False)
+    except ValueError as exc:
+        raise BuildError(f"Invalid CIDR in {source}: {entry}") from exc
+    rule_type = "IP-CIDR" if network.version == 4 else "IP-CIDR6"
+    return f"{rule_type},{network},{policy}"
 
 def _expand_includes(value: Any, repo_root: Path, *, in_array: bool = False) -> Any:
     if isinstance(value, dict):
