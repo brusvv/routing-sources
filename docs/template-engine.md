@@ -56,7 +56,7 @@ routing-sources build-profile sing-box-foreign-single --var proxy_name=proxy -o 
 routing-sources build-profile stash-foreign-single --var proxy_name=PROXY -o dist/bundles/stash
 ```
 
-A profile validates template references, target compatibility, required variable mappings and unique safe artifact paths before rendering. All artifacts are rendered before the CLI writes the bundle. Variables are passed only to the templates that declare them. Optional `remnawave_response_types` records the Remnawave response labels served by the profile; optional `client_agents` records arbitrary app/agent names for downstream display. The response types are metadata aliases, not separate targets, and client names are not interpreted as User-Agent regular expressions.
+A profile validates template references, target compatibility, required variable mappings and unique safe artifact paths before rendering. All artifacts are rendered before the CLI writes the bundle. Variables are passed only to the templates that declare them. Optional `remnawave_response_types` records the Remnawave response labels served by the profile; optional `client_agents` records arbitrary app/agent names for downstream display. The response types are metadata aliases, not separate targets, and client names are not interpreted as User-Agent regular expressions. Only the current `SINGBOX` response type is in scope; legacy sing-box subscription formats are intentionally excluded.
 
 For example, the Mihomo profile declares both Remnawave response types while leaving the app names operator-defined:
 
