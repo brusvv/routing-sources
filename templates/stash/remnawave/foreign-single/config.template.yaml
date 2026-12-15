@@ -1,0 +1,20 @@
+mode: rule
+log-level: warning
+
+proxies: # LEAVE THIS LINE!
+proxy-groups:
+  - name: "→ Remnawave"
+    type: select
+    proxies: # LEAVE THIS LINE!
+
+rules:
+  - DOMAIN-SUFFIX,localhost,DIRECT
+  - DOMAIN-SUFFIX,local,DIRECT
+  - DOMAIN-SUFFIX,lan,DIRECT
+  - DOMAIN-SUFFIX,home.arpa,DIRECT
+  - "@include:sources/domains/block-ads-telemetry-new.txt|stash-rule-reject"
+  - "@include:sources/domains/bittorrent-trackers-new.txt|stash-rule-direct"
+  - "@include:sources/domains/proxy-selected-new.txt|stash-rule-var:proxy_group"
+  - "@include:sources/domains/direct-local-new.txt|stash-rule-direct"
+  - "@include:sources/ip/private-reserved.txt|stash-ip-direct"
+  - "MATCH,→ Remnawave"
