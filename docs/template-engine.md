@@ -72,7 +72,7 @@ Add or rename entries in `client_agents` as needed. This metadata does not chang
 
 Write artifacts to stdout by default or use `-o path/to/output.json`.
 
-CI runs lint, unit tests, deterministic bundle builds and pinned native validation for Xray, Mihomo and current sing-box. Validator versions and SHA-256 hashes are recorded in `ci/native-cores.json`. Stash YAML/rule-provider structure is covered by repository tests because the official Stash docs do not document a portable Linux config-check CLI. Generated `dist/` artifacts and downloaded `.native/` binaries are build outputs and should not be committed.
+CI runs lint, unit tests, deterministic bundle builds, cross-target routing-policy fixtures and pinned native validation for Xray, Mihomo and current sing-box. Validator versions and SHA-256 hashes are recorded in `ci/native-cores.json`. Stash YAML/rule-provider structure is covered by repository tests because the official Stash docs do not document a portable Linux config-check CLI. Generated `dist/` artifacts and downloaded `.native/` binaries are build outputs and should not be committed.
 
 ## Safety and scope
 
