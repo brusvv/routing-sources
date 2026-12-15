@@ -1,0 +1,2 @@
+payload:
+  - "@include:sources/domains/direct-local-new.txt|mihomo-classical-domain"
