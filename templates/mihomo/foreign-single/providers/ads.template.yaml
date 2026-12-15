@@ -1,0 +1,2 @@
+payload:
+  - "@include:sources/domains/block-ads-telemetry-new.txt|mihomo-classical-domain"
