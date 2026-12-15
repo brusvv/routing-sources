@@ -132,3 +132,26 @@ def test_cli_accepts_typed_variable_values():
     ])
     values = _parse_variables(args)
     assert values == {"enabled": True, "count": 3, "label": "foreign"}
+
+def test_source_list_rejects_nested_placeholders(tmp_path: Path):
+    template_root = tmp_path / "templates" / "xray"
+    template_root.mkdir(parents=True)
+    (tmp_path / "sources.txt").write_text(
+        "ok.example\n@include:other.txt\n", encoding="utf-8"
+    )
+    (template_root / "t.json").write_text(
+        json.dumps(["@include:sources.txt"]), encoding="utf-8"
+    )
+    manifest_path = template_root / "manifest.json"
+    manifest_path.write_text(json.dumps({
+        "id": "nested-include-test",
+        "version": 1,
+        "name": "Nested Include Test",
+        "target": "xray",
+        "template": "templates/xray/t.json",
+        "output": "dist/t.json",
+        "variables": []
+    }), encoding="utf-8")
+    manifest = load_manifest(manifest_path)
+    with pytest.raises(BuildError, match="Nested include markers"):
+        build_template(tmp_path, manifest)
