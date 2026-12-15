@@ -1,0 +1,50 @@
+# Stash-native self-contained YAML fragment with inline rule providers.
+mode: rule
+log-level: warning
+ipv6: true
+
+proxies: []
+proxy-groups:
+  - name: PROXY
+    type: select
+    proxies:
+      - ${proxy_name}
+
+rule-providers:
+  ads:
+    type: inline
+    behavior: classical
+    payload:
+      - "@include:sources/domains/block-ads-telemetry-new.txt|stash-classical-domain"
+  bittorrent-trackers:
+    type: inline
+    behavior: classical
+    payload:
+      - "@include:sources/domains/bittorrent-trackers-new.txt|stash-classical-domain"
+  proxy-selected:
+    type: inline
+    behavior: classical
+    payload:
+      - "@include:sources/domains/proxy-selected-new.txt|stash-classical-domain"
+  direct-local:
+    type: inline
+    behavior: classical
+    payload:
+      - "@include:sources/domains/direct-local-new.txt|stash-classical-domain"
+  private-reserved:
+    type: inline
+    behavior: classical
+    payload:
+      - "@include:sources/ip/private-reserved.txt|stash-classical-ip"
+
+rules:
+  - DOMAIN-SUFFIX,localhost,DIRECT
+  - DOMAIN-SUFFIX,local,DIRECT
+  - DOMAIN-SUFFIX,lan,DIRECT
+  - DOMAIN-SUFFIX,home.arpa,DIRECT
+  - RULE-SET,ads,REJECT
+  - RULE-SET,bittorrent-trackers,DIRECT
+  - RULE-SET,proxy-selected,PROXY
+  - RULE-SET,direct-local,DIRECT
+  - RULE-SET,private-reserved,DIRECT
+  - MATCH,PROXY
