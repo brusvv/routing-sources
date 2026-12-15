@@ -1,8 +1,24 @@
 # Mihomo templates
 
-Mihomo has a native YAML backend. Do not treat this output as legacy Clash YAML or sing-box JSON.
+Mihomo is a native YAML target. Modern apps with “Clash” in their name that use the Mihomo core should receive Remnawave's `MIHOMO` response type. The separate legacy `CLASH` response format is not generated here.
 
-The foreign-single profile is a configuration fragment intended to be merged into a user's complete Mihomo config. It defines a small proxy group and references five separately generated local file providers:
+## Delivery presets
+
+### Inline rule providers — single-document
+
+Profile: `mihomo-foreign-single-inline`
+
+This is the recommended profile for Remnawave subscription responses. It emits one self-contained `config.yaml` and embeds each classical rule provider using `type: inline` and `payload`. It does not depend on files being materialized next to the subscription.
+
+```bash
+routing-sources build-profile mihomo-foreign-single-inline --var proxy_name=EXISTING_PROXY -o dist/bundles/mihomo-inline
+```
+
+### Local rule providers — sidecar bundle
+
+Profile: `mihomo-foreign-single`
+
+This profile emits `config.yaml` plus five separate YAML provider payloads. Its providers use `type: file` and paths under `./rules/`. It is intended for manual filesystem deployments or consumers that explicitly materialize these sidecar files under Mihomo's HomeDir. A normal Remnawave subscription response does not automatically attach the extra files.
 
 | Provider | Source | Route action |
 | --- | --- | --- |
@@ -12,22 +28,8 @@ The foreign-single profile is a configuration fragment intended to be merged int
 | `direct-local` | `direct-local-new.txt` | `DIRECT` |
 | `private-reserved` | `private-reserved.txt` | `DIRECT` |
 
-The provider payloads use Mihomo's `classical` behavior and YAML format. Copy them into the consumer config's `./rules/` directory, matching the paths in `rule-providers`. Paths are relative to the Mihomo home/config directory and must be writable/readable there.
-
-Build the config fragment:
-
 ```bash
-routing-sources build mihomo-foreign-single --var proxy_name=EXISTING_PROXY
+routing-sources build-profile mihomo-foreign-single --var proxy_name=EXISTING_PROXY -o dist/bundles/mihomo
 ```
 
-Build provider files:
-
-```bash
-routing-sources build mihomo-provider-ads -o dist/mihomo/foreign-single/rules/ads.yaml
-routing-sources build mihomo-provider-bittorrent-trackers -o dist/mihomo/foreign-single/rules/bittorrent-trackers.yaml
-routing-sources build mihomo-provider-proxy-selected -o dist/mihomo/foreign-single/rules/proxy-selected.yaml
-routing-sources build mihomo-provider-direct-local -o dist/mihomo/foreign-single/rules/direct-local.yaml
-routing-sources build mihomo-provider-private-reserved -o dist/mihomo/foreign-single/rules/private-reserved.yaml
-```
-
-The consumer must supply the actual proxy and review rule order before deployment. This output is a fragment, not a complete standalone Mihomo config.
+Both presets use the same source lists and produce identical route decisions. The consumer must supply the actual proxy and review rule order before deployment. Both config fragments assume that proxy/outbound exists in the complete consumer config.
