@@ -64,12 +64,16 @@ def resolve_variables(manifest: TemplateManifest, supplied: dict[str, Any]) -> d
 
 def _read_include(repo_root: Path, relative: str) -> list[str]:
     source = _safe_repo_path(repo_root, relative)
-    return [
+    entries = [
         line.strip()
         for line in source.read_text(encoding="utf-8").splitlines()
         if line.strip() and not line.lstrip().startswith("#")
     ]
-
+    if any(entry.startswith("@include:") for entry in entries):
+        raise BuildError(f"Nested include markers are not supported in source list: {relative}")
+    if any(entry.startswith("${") for entry in entries):
+        raise BuildError(f"Template variables are not supported in source list: {relative}")
+    return entries
 
 def _expand_includes(value: Any, repo_root: Path, *, in_array: bool = False) -> Any:
     if isinstance(value, dict):
