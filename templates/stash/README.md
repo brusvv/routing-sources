@@ -24,12 +24,14 @@ The output contains `config.yaml` and all five files under `rules/`. Merge the f
 
 Validate with the actual Stash app/core version before deployment. This repository's CI validates the generated YAML and bundle relationships but does not execute Stash itself.
 
-## Single-document inline profile
+## Single-document native rules profile
 
-Profile `stash-foreign-single-inline` emits one YAML config with five `type: inline`, `behavior: classical` providers. This allows Remnawave to return a single Stash document without requiring separate files.
+Profile `stash-foreign-single-inline` emits one YAML config with all source entries expanded directly into Stash's native `rules` list. Domain matchers become `DOMAIN`, `DOMAIN-SUFFIX` and `DOMAIN-REGEX`; IP networks become `IP-CIDR` and `IP-CIDR6`. The policy is included on every generated rule, so no rule-provider files or inline classical providers are required.
 
 ```bash
 routing-sources build-profile stash-foreign-single-inline --var proxy_name=EXISTING_PROXY -o dist/bundles/stash-inline
 ```
 
-Stash documents inline rule sets for iOS/tvOS 3.6+ and macOS 4.3+. Confirm the actual app version before assigning a client to this profile. The consuming config must already contain the selected proxy and the conventional `DIRECT`/built-in `REJECT` policies.
+Stash's documented `type: inline` rule sets are intended for indexed `domain` or `ipcidr` behaviors. This profile deliberately uses the ordinary native routing-rule list instead, preserving regex and exact-domain matchers without relying on inline classical-provider support.
+
+The consuming config must already contain the selected proxy and the conventional `DIRECT`/built-in `REJECT` policies.
