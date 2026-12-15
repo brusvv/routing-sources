@@ -35,5 +35,6 @@
   "remnawave_response_types": [
     "SINGBOX"
   ],
-  "client_agents": []
+  "client_agents": [],
+  "feature_preset": "local-source-rule-sets"
 }
