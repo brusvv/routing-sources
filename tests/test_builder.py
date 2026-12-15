@@ -100,7 +100,7 @@ def test_include_marker_is_rejected_outside_array(tmp_path: Path):
         "variables": []
     }), encoding="utf-8")
     manifest = load_manifest(manifest_path)
-    with pytest.raises(BuildError, match="inside JSON arrays"):
+    with pytest.raises(BuildError, match="inside arrays"):
         build_template(tmp_path, manifest)
 
 
@@ -121,7 +121,7 @@ def test_partial_variable_interpolation_is_rejected(tmp_path: Path):
         "variables": [{"name": "tag", "type": "string"}]
     }), encoding="utf-8")
     manifest = load_manifest(manifest_path)
-    with pytest.raises(BuildError, match="complete JSON string value"):
+    with pytest.raises(BuildError, match="complete string value"):
         build_template(tmp_path, manifest, {"tag": "safe"})
 
 
