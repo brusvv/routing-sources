@@ -36,6 +36,9 @@ Last updated: 2026-12-15
 - [x] Added a machine-readable Remnawave template catalog linking profiles, manifests, insertion points, response types and native-validation coverage.
 - [x] Added `routing-sources build-remnawave` to build all four templates and supporting integration files into one transfer package.
 - [x] Bundled a real-Panel staging checklist and documented that simulated CI injection is not a substitute for testing the Panel backend.
+- [x] Verified the backend's exact template lookup by (templateType, name) and its silent fallback to the type's `Default` template; pinned the upstream contract snapshot.
+- [x] Documented Xray JSON's per-host config-array response and the host-level template override; recorded that `ignoreHostXrayJsonTemplate: true` is required when the Response Rule must force the shared template.
+
 
 
 
