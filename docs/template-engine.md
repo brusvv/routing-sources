@@ -58,6 +58,18 @@ routing-sources build-profile stash-foreign-single --var proxy_name=PROXY -o dis
 
 A profile validates template references, target compatibility, required variable mappings and unique safe artifact paths before rendering. All artifacts are rendered before the CLI writes the bundle. Variables are passed only to the templates that declare them. Optional `remnawave_response_types` records the Remnawave response labels served by the profile; optional `client_agents` records arbitrary app/agent names for downstream display. The response types are metadata aliases, not separate targets, and client names are not interpreted as User-Agent regular expressions.
 
+For example, the Mihomo profile declares both Remnawave response types while leaving the app names operator-defined:
+
+```json
+{
+  "target": "mihomo",
+  "remnawave_response_types": ["MIHOMO", "CLASH"],
+  "client_agents": ["My desktop client", "My Android client"]
+}
+```
+
+Add or rename entries in `client_agents` as needed. This metadata does not change the generated YAML or configure Remnawave's User-Agent matching rules.
+
 Write artifacts to stdout by default or use `-o path/to/output.json`.
 
 CI runs lint, tests and deterministic template catalog builds. Generated `dist/` artifacts are build outputs and should not be committed unless a release workflow explicitly requires them.
