@@ -37,7 +37,7 @@ Use `-o path/to/file.json` to write one rendered artifact. For a complete client
 
 Each template has a versioned `manifest.json` that declares its target, output, source template, typed variables and validation requirements. `@include:path/to/list.txt` expands a source list. A complete JSON string value `${variable_name}` is replaced with a type-checked JSON value; arbitrary string interpolation is intentionally not supported.
 
-The current backends are Xray JSON, Mihomo YAML, Stash YAML and sing-box JSON. Remnawave `MIHOMO` and `CLASH` response types both use the same Mihomo backend; client application names remain separate profile metadata and response-rule concerns. A legacy sing-box schema may require a separate target after native compatibility review.
+The current backends are Xray JSON, Mihomo YAML, Stash YAML and current sing-box JSON. Remnawave `MIHOMO` and `CLASH` response types both use the same Mihomo backend; client application names remain separate profile metadata and response-rule concerns. Legacy sing-box response formats are out of scope.
 
 ## Important
 
