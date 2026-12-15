@@ -54,10 +54,19 @@ The registry therefore uses **{{SUBSCRIPTION_LINK_ENCODED}}** for query-value sc
 
 Add two lazy values in Remnawave’s **TemplateEngine.formatWithMetaInfo**:
 
-    SUBSCRIPTION_LINK_ENCODED: encodeURIComponent(metaInfo.subscriptionUrl),
-    USERNAME_ENCODED: encodeURIComponent(metaInfo.username),
+    USERNAME_ENCODED: () => encodeURIComponent(metaInfo.username),
+    SUBSCRIPTION_LINK_ENCODED: () => encodeURIComponent(metaInfo.subscriptionUrl),
 
 This keeps the existing raw placeholders backward-compatible while allowing URI templates to comply with client encoding requirements. No client-specific encoding logic should be duplicated in the routing templates.
+
+There are two upstream repositories involved in this small change:
+
+1. In **remnawave/backend**, add `USERNAME_ENCODED` and `SUBSCRIPTION_LINK_ENCODED` to `SUBSCRIPTION_PAGE_TEMPLATE_KEYS` in `libs/subscription-page/constants/template-keys.constant.ts`. The exported `TSubscriptionPageTemplateKey` is derived from this array.
+2. Publish the updated `@remnawave/subscription-page-types` package, then bump the dependency in **remnawave/subscription-page** and add the two lazy values above in `frontend/src/shared/utils/template-engine.ts`.
+
+The subscription-page repo currently declares `@remnawave/subscription-page-types@0.5.1`; do not assume the new keys exist in that published version. The current backend source is the source of the type union, not the subscription-page repository itself.
+
+The proposed source changes are recorded in [the upstream integration patch note](../integrations/remnawave/subscription-page-template-engine-extension.md). This repository does not modify either upstream project.
 
 After that extension, query-based buttons can safely use the registry’s encoded examples. Path-based Happ import can keep the currently supported raw **{{SUBSCRIPTION_LINK}}** form.
 
