@@ -1,0 +1,12 @@
+{
+  "id": "xray-foreign-single-dns",
+  "version": 1,
+  "name": "Xray Foreign Single DNS",
+  "description": "DNS routing and server definitions for the foreign-single profile.",
+  "target": "xray",
+  "output_type": "json",
+  "template": "templates/xray/dns.template.json",
+  "output": "dist/xray/foreign-single/dns.json",
+  "variables": [],
+  "required_paths": ["servers", "tag"]
+}
