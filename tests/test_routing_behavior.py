@@ -126,19 +126,20 @@ def _evaluate_xray(
         10: "default",
     }
     for index, rule in enumerate(rules):
-        if "domain" in rule:
-            if domain is None or not any(
-                _xray_domain_match(item, domain) for item in rule["domain"]
-            ):
-                continue
-        if "ip" in rule:
-            if address is None or not any(
-                _ip_match(item, address) for item in rule["ip"]
-            ):
-                continue
-        if "protocol" in rule:
-            if protocol is None or protocol not in rule["protocol"]:
-                continue
+        if "domain" in rule and (
+            domain is None
+            or not any(_xray_domain_match(item, domain) for item in rule["domain"])
+        ):
+            continue
+        if "ip" in rule and (
+            address is None
+            or not any(_ip_match(item, address) for item in rule["ip"])
+        ):
+            continue
+        if "protocol" in rule and (
+            protocol is None or protocol not in rule["protocol"]
+        ):
+            continue
         if "network" in rule and network not in rule["network"].split(","):
             continue
         if "port" in rule and not _xray_port_match(str(rule["port"]), port):
