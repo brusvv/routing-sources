@@ -17,6 +17,7 @@ from .manifest import TemplateManifest
 _PROFILE_ID = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
 _RESPONSE_TYPE = re.compile(r"^[A-Z][A-Z0-9_]{0,63}$")
 _FEATURE_PRESET = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
+_DELIVERY_MODES = {"single-document", "sidecar-bundle", "multi-component"}
 
 
 @dataclass(frozen=True, slots=True)
@@ -36,6 +37,7 @@ class BuildProfile:
     remnawave_response_types: tuple[str, ...] = ()
     client_agents: tuple[str, ...] = ()
     feature_preset: str | None = None
+    delivery_mode: str = "multi-component"
 
 
 @dataclass(frozen=True, slots=True)
@@ -121,6 +123,12 @@ def load_profile(path, manifests: dict[str, TemplateManifest]) -> BuildProfile:
         raise ManifestError(
             f"Profile {profile_id}: feature_preset must be a lowercase preset ID"
         )
+    delivery_mode = raw.get("delivery_mode")
+    if delivery_mode not in _DELIVERY_MODES:
+        raise ManifestError(
+            f"Profile {profile_id}: delivery_mode must be one of "
+            f"{', '.join(sorted(_DELIVERY_MODES))}"
+        )
 
     raw_artifacts = raw.get("artifacts")
     if not isinstance(raw_artifacts, list) or not raw_artifacts:
@@ -196,6 +204,19 @@ def load_profile(path, manifests: dict[str, TemplateManifest]) -> BuildProfile:
         seen_paths.add(artifact_path)
         seen_templates.add(template_id)
 
+    if delivery_mode == "single-document" and len(artifacts) != 1:
+        raise ManifestError(
+            f"Profile {profile_id}: single-document delivery requires exactly one artifact"
+        )
+    if delivery_mode == "sidecar-bundle" and len(artifacts) < 2:
+        raise ManifestError(
+            f"Profile {profile_id}: sidecar-bundle delivery requires a config and sidecar artifacts"
+        )
+    if delivery_mode == "multi-component" and len(artifacts) < 2:
+        raise ManifestError(
+            f"Profile {profile_id}: multi-component delivery requires at least two artifacts"
+        )
+
     return BuildProfile(
         id=profile_id,
         version=version,
@@ -205,6 +226,7 @@ def load_profile(path, manifests: dict[str, TemplateManifest]) -> BuildProfile:
         remnawave_response_types=response_types,
         client_agents=client_agents,
         feature_preset=feature_preset,
+        delivery_mode=delivery_mode,
     )
 
 
