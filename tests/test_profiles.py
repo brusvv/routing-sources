@@ -372,7 +372,7 @@ def test_sing_box_inline_profile_builds_single_document_without_sidecars():
     )
 
 
-def test_stash_inline_profile_uses_native_inline_rule_providers():
+def test_stash_inline_profile_uses_native_domain_and_ip_rules():
     profile = get_profile("stash-foreign-single-inline")
     artifacts = build_profile(
         profile, MANIFESTS, ROOT, {"proxy_name": "MY_STASH_PROXY"}
@@ -380,21 +380,16 @@ def test_stash_inline_profile_uses_native_inline_rule_providers():
     assert len(artifacts) == 1
     assert profile.delivery_mode == "single-document"
     assert profile.remnawave_response_types == ("STASH",)
+    assert profile.feature_preset == "inline-rules"
 
     config = yaml.safe_load(artifacts[0].content)
     assert config["proxy-groups"][0]["proxies"] == ["MY_STASH_PROXY"]
     assert config["rules"][-1] == "MATCH,PROXY"
-    assert set(config["rule-providers"]) == {
-        "ads", "bittorrent-trackers", "proxy-selected", "direct-local", "private-reserved"
-    }
-    assert all(
-        provider["type"] == "inline"
-        for provider in config["rule-providers"].values()
-    )
-    assert any(
-        rule.startswith("DOMAIN-REGEX,")
-        for rule in config["rule-providers"]["bittorrent-trackers"]["payload"]
-    )
+    assert "rule-providers" not in config
+    assert any(rule.startswith("DOMAIN-REGEX,") for rule in config["rules"])
+    assert any(rule.startswith("IP-CIDR6,") for rule in config["rules"])
+    assert any(rule.endswith(",REJECT") for rule in config["rules"])
+    assert any(rule.endswith(",PROXY") for rule in config["rules"])
 
 
 @pytest.mark.parametrize(
