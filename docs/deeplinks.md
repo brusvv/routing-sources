@@ -44,7 +44,7 @@ This command prints URI templates with placeholders only. It never constructs a 
 | Karing | **karing://install-config?url={{SUBSCRIPTION_LINK_ENCODED}}&name=Remnawave** | sing-box / **SINGBOX** by current default rule | Sing-box clients | Requires encoded placeholder |
 | sing-box for Android (SFA) | **sing-box://import-remote-profile?url={{SUBSCRIPTION_LINK_ENCODED}}#Remnawave** | sing-box / **SINGBOX** | Sing-box clients | Requires encoded placeholder |
 | FlClashX | **flclashx://install-config?url={{SUBSCRIPTION_LINK_ENCODED}}** | Mihomo / **MIHOMO** | Mihomo Clients | Requires encoded placeholder |
-| v2rayNG | **v2rayng://install-config?url={{SUBSCRIPTION_LINK_ENCODED}}** | Xray-family / **XRAY_BASE64** by current fallback | Fallback Base64 | Requires encoded placeholder |
+| v2rayNG | **v2rayng://install-config/?url={{SUBSCRIPTION_LINK_ENCODED}}** | Xray-family / **XRAY_BASE64** by current fallback | Fallback Base64 | Requires encoded placeholder |
 
 ### Why encoding matters
 
@@ -83,6 +83,10 @@ The proposed source changes are recorded in [the upstream integration patch note
 
 After that extension, query-based buttons can safely use the registry’s encoded examples. Path-based Happ import can keep the currently supported raw **{{SUBSCRIPTION_LINK}}** form.
 
+## Shared `clash://` scheme
+
+The `clash://` URI scheme is not unique to Clash Verge Rev. Stash documents it as an alias for its own `stash://` actions; Karing listens for both `karing://` and `clash://`; FlClashX accepts `clash://` as an alias for its own `flclashx://` import route. When several of these apps are installed, the operating system's handler registration determines which app opens. Do not use the generic `clash://` link when a client-specific scheme is available. For Stash, Karing and FlClashX, prefer `stash://`, `karing://` and `flclashx://`, respectively. Clash Verge Rev currently documents the shared `clash://` form, so test actual handler resolution on a device with the intended app set.
+
 ## Important distinction: URL scheme vs response type
 
 **clash://** is a URI scheme registered by apps such as Clash Verge Rev, Karing and Stash. It does **not** mean that Remnawave should return the legacy **CLASH** format.
@@ -120,7 +124,7 @@ Source: [Remnawave default response rules](https://github.com/remnawave/template
 - Keep the action user-initiated. Do not auto-open a deep link on page load.
 - Do not use connection-control actions such as **connect**, **start** or **toggle** as subscription buttons. This registry is limited to profile import.
 - Some clients may import or activate a profile without a second confirmation. FlClashX documentation explicitly says its install-config link adds the profile immediately; test the UX and warning behavior on the exact client version.
-- Treat platform registration as app/version dependent. A registered scheme can fail if the app is absent, another app has claimed the scheme, or OS registration is broken.
+- Treat platform registration as app/version dependent. A registered scheme can fail if the app is absent, another app has claimed the scheme, or OS registration is broken. In particular, `clash://` is shared by several clients; its handler is not guaranteed to be Clash Verge Rev.
 - Keep a visible copy-subscription-link fallback for every app-specific deep link.
 - Do not assume a deeplink response format from the URI scheme name. Configure Remnawave Response Rules separately.
 
