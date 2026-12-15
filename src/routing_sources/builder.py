@@ -5,12 +5,14 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
+
+import yaml
 from typing import Any
 
 from .errors import BuildError, ValidationError
 from .manifest import TemplateManifest
 
-_INCLUDE = re.compile(r"^@include:([A-Za-z0-9_./-]+)$")
+_INCLUDE = re.compile(r"^@include:([A-Za-z0-9_./-]+)(?:\|([a-z0-9_-]+))?$")
 _VARIABLE = re.compile(r"^\$\{([a-z0-9._-]+)\}$")
 
 
@@ -62,7 +64,7 @@ def resolve_variables(manifest: TemplateManifest, supplied: dict[str, Any]) -> d
     return resolved
 
 
-def _read_include(repo_root: Path, relative: str) -> list[str]:
+def _read_include(repo_root: Path, relative: str, transform: str | None = None) -> list[str]:
     source = _safe_repo_path(repo_root, relative)
     entries = [
         line.strip()
@@ -73,7 +75,35 @@ def _read_include(repo_root: Path, relative: str) -> list[str]:
         raise BuildError(f"Nested include markers are not supported in source list: {relative}")
     if any(entry.startswith("${") for entry in entries):
         raise BuildError(f"Template variables are not supported in source list: {relative}")
-    return entries
+    if transform is None:
+        return entries
+    if transform.startswith("mihomo-rule-"):
+        policy = transform.removeprefix("mihomo-rule-").upper()
+        if policy not in {"DIRECT", "REJECT", "PROXY"}:
+            raise BuildError(f"Unsupported Mihomo policy transform: {transform}")
+        return [_mihomo_rule(entry, policy, relative) for entry in entries]
+    if transform.startswith("mihomo-ip-"):
+        policy = transform.removeprefix("mihomo-ip-").upper()
+        if policy not in {"DIRECT", "REJECT", "PROXY"}:
+            raise BuildError(f"Unsupported Mihomo IP policy transform: {transform}")
+        return [_mihomo_ip_rule(entry, policy, relative) for entry in entries]
+    raise BuildError(f"Unsupported source transform: {transform}")
+
+
+def _mihomo_rule(entry: str, policy: str, source: str) -> str:
+    if entry.startswith("domain:"):
+        return f"DOMAIN-SUFFIX,{entry[7:]},{policy}"
+    if entry.startswith("full:"):
+        return f"DOMAIN,{entry[5:]},{policy}"
+    if entry.startswith("regexp:"):
+        return f"DOMAIN-REGEX,{entry[7:]},{policy}"
+    raise BuildError(f"Unsupported domain matcher in {source}: {entry}")
+
+
+def _mihomo_ip_rule(entry: str, policy: str, source: str) -> str:
+    if "/" not in entry:
+        raise BuildError(f"Invalid CIDR in {source}: {entry}")
+    return f"IP-CIDR,{entry},{policy}"
 
 def _expand_includes(value: Any, repo_root: Path, *, in_array: bool = False) -> Any:
     if isinstance(value, dict):
@@ -87,7 +117,7 @@ def _expand_includes(value: Any, repo_root: Path, *, in_array: bool = False) -> 
             if isinstance(item, str):
                 match = _INCLUDE.fullmatch(item)
                 if match:
-                    expanded.extend(_read_include(repo_root, match.group(1)))
+                    expanded.extend(_read_include(repo_root, match.group(1), match.group(2)))
                     continue
             expanded.append(_expand_includes(item, repo_root, in_array=True))
         return expanded
@@ -98,7 +128,7 @@ def _expand_includes(value: Any, repo_root: Path, *, in_array: bool = False) -> 
                 raise BuildError(
                     "Source includes must be complete string items inside JSON arrays"
                 )
-            return _read_include(repo_root, match.group(1))
+            return _read_include(repo_root, match.group(1), match.group(2))
         if value.startswith("@include:"):
             raise BuildError(f"Malformed source include marker: {value!r}")
     return value
@@ -130,9 +160,13 @@ def build_template(
 ) -> Any:
     template_path = _safe_repo_path(repo_root, manifest.template)
     try:
-        document = json.loads(template_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
-        raise BuildError(f"Template {manifest.id}: invalid JSON template: {exc}") from exc
+        raw_template = template_path.read_text(encoding="utf-8")
+        if manifest.output_type == "yaml":
+            document = yaml.safe_load(raw_template)
+        else:
+            document = json.loads(raw_template)
+    except (OSError, json.JSONDecodeError, yaml.YAMLError) as exc:
+        raise BuildError(f"Template {manifest.id}: invalid {manifest.output_type.upper()} template: {exc}") from exc
 
     variables = resolve_variables(manifest, supplied_variables or {})
     document = _expand_includes(document, repo_root)
@@ -142,8 +176,10 @@ def build_template(
 
 
 def validate_output(document: Any, manifest: TemplateManifest) -> None:
-    if manifest.target == "xray" and not isinstance(document, (dict, list)):
-        raise ValidationError("Xray JSON output must be an object or array")
+    if not isinstance(document, (dict, list)):
+        raise ValidationError(
+            f"{manifest.target} {manifest.output_type.upper()} output must be an object or array"
+        )
 
     serialized = json.dumps(document, ensure_ascii=False)
     if "@include:" in serialized:
