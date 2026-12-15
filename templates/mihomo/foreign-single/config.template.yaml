@@ -45,7 +45,7 @@ rules:
   - DOMAIN-SUFFIX,lan,DIRECT
   - DOMAIN-SUFFIX,home.arpa,DIRECT
   - RULE-SET,ads,REJECT
-  - DOMAIN-REGEX,^(.+\\.)?tracker\\.,DIRECT
+  - DOMAIN-REGEX,^(.+\.)?tracker\.,DIRECT
   - RULE-SET,bittorrent-trackers,DIRECT
   - RULE-SET,proxy-selected,PROXY
   - RULE-SET,direct-local,DIRECT
