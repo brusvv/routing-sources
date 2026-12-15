@@ -31,5 +31,9 @@
       "template_id": "sing-box-ruleset-private-reserved",
       "path": "rules/private-reserved.json"
     }
-  ]
+  ],
+  "remnawave_response_types": [
+    "SINGBOX"
+  ],
+  "client_agents": []
 }
