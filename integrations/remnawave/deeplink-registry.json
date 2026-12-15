@@ -273,6 +273,14 @@
     {
       "id": "clash-meta-android",
       "reason": "The URI shape appears in Remnawave configuration, but this pass did not establish the exact app ownership/version and end-to-end import contract."
+    },
+    {
+      "id": "clash-mi",
+      "reason": "Listed in Remnawave subscription-page app-config with a clash:// URI template, but a current first-party import specification and exact core/response mapping were not verified in this review."
+    },
+    {
+      "id": "vpn4tv-hiddify",
+      "reason": "Listed in Remnawave's Android TV guide with hiddify://import/, but a current first-party scheme specification and actual response format were not verified in this review."
     }
   ],
   "review_snapshot": {
