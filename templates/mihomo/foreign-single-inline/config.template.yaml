@@ -1,0 +1,19 @@
+# Self-contained Mihomo YAML fragment; all rules are embedded inline.
+mode: rule
+log-level: warning
+ipv6: true
+
+proxies: []
+proxy-groups:
+  - name: PROXY
+    type: select
+    proxies:
+      - ${proxy_name}
+
+rules:
+  - "@include:sources/domains/block-ads-telemetry-new.txt|mihomo-rule-REJECT"
+  - "@include:sources/domains/bittorrent-trackers-new.txt|mihomo-rule-DIRECT"
+  - "@include:sources/domains/proxy-selected-new.txt|mihomo-rule-PROXY"
+  - "@include:sources/domains/direct-local-new.txt|mihomo-rule-DIRECT"
+  - "@include:sources/ip/private-reserved.txt|mihomo-ip-DIRECT"
+  - MATCH,PROXY
