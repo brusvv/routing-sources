@@ -113,7 +113,8 @@
       "notes": [
         "The registered URI scheme is clash://, but the client uses the Mihomo core.",
         "The URI scheme name clash is not Remnawave's legacy CLASH response type. Use MIHOMO for modern Mihomo-based clients.",
-        "The official guide states that the URL value must be URI-encoded when it contains additional parameters."
+        "The official guide states that the URL value must be URI-encoded when it contains additional parameters.",
+        "The `clash://` scheme is shared with Stash and Karing (and is also accepted as an alias by FlClashX); OS handler selection is installation/registration dependent, so this URI alone cannot guarantee Clash Verge Rev opens when multiple handlers are installed."
       ],
       "default_response_rule": "Mihomo Clients"
     },
@@ -235,7 +236,7 @@
       "platforms": [
         "android"
       ],
-      "deeplink_template": "v2rayng://install-config?url={{SUBSCRIPTION_LINK_ENCODED}}",
+      "deeplink_template": "v2rayng://install-config/?url={{SUBSCRIPTION_LINK_ENCODED}}",
       "current_remnawave_default_template": "v2rayng://install-config?name={{USERNAME}}&url={{SUBSCRIPTION_LINK}}",
       "uri_component": "query:url",
       "encoding": "percent-encode-entire-subscription-url",
@@ -252,7 +253,8 @@
         "The Android app registers v2rayng:// for install-config and reads the url query parameter.",
         "The import handler URL-decodes the extracted URL. Use a single encoded URL value and test against the exact client build.",
         "The app's own response format should still be selected separately by Remnawave Response Rules.",
-        "The current default Response Rules do not contain a dedicated v2rayNG rule, so it reaches XRAY_BASE64 unless the operator adds an earlier matching rule. This repository's Xray target generates XRAY_JSON fragments, not XRAY_BASE64 share-link output."
+        "The current default Response Rules do not contain a dedicated v2rayNG rule, so it reaches XRAY_BASE64 unless the operator adds an earlier matching rule. This repository's Xray target generates XRAY_JSON fragments, not XRAY_BASE64 share-link output.",
+        "The app maintainer's documented form includes a slash after install-config: v2rayng://install-config/?url=urlencode(url)."
       ],
       "default_response_rule": "Fallback Base64"
     }
@@ -298,5 +300,22 @@
     },
     "note": "These are source snapshots inspected for this registry review, not client release/version pins."
   },
-  "default_response_rules_source": "https://github.com/remnawave/templates/blob/main/remnawave-default/response-rules/srr-default-config.json"
+  "default_response_rules_source": "https://github.com/remnawave/templates/blob/main/remnawave-default/response-rules/srr-default-config.json",
+  "shared_uri_schemes": [
+    {
+      "scheme": "clash",
+      "clients": [
+        "clash-verge-rev",
+        "stash",
+        "karing",
+        "flclashx"
+      ],
+      "warning": "Shared generic URI scheme. The operating system chooses the handler based on installed apps and scheme registration; do not assume it uniquely identifies Clash Verge Rev.",
+      "preferred_app_specific_schemes": {
+        "stash": "stash://",
+        "karing": "karing://",
+        "flclashx": "flclashx://"
+      }
+    }
+  ]
 }
