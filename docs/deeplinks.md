@@ -35,20 +35,22 @@ routing-sources deeplinks --platform android --json
 
 This command prints URI templates with placeholders only. It never constructs a user's subscription URL or embeds a short UUID.
 
-| Client | URI template | Target / response | Status in current Remnawave page formatter |
-| --- | --- | --- | --- |
-| Happ | **happ://add/{{SUBSCRIPTION_LINK}}** | Client-managed; no single target assumed | Ready: path-style link already appears in Remnawave default page config |
-| Prizrak-Box | **prizrak-box://install-config?url={{SUBSCRIPTION_LINK}}** | Mihomo / **MIHOMO** | Ready for documented plain HTTPS URL shape; retest if the subscription URL gains query parameters |
-| Stash | **stash://install-config?url={{SUBSCRIPTION_LINK_ENCODED}}** | Stash / **STASH** | Requires an encoded-placeholder extension |
-| Clash Verge Rev | **clash://install-config?url={{SUBSCRIPTION_LINK_ENCODED}}** | Mihomo / **MIHOMO** | Requires an encoded-placeholder extension |
-| Karing | **karing://install-config?url={{SUBSCRIPTION_LINK_ENCODED}}&name=Remnawave** | Depends on Karing selected core/format | Requires an encoded-placeholder extension |
-| sing-box for Android (SFA) | **sing-box://import-remote-profile?url={{SUBSCRIPTION_LINK_ENCODED}}#Remnawave** | sing-box / **SINGBOX** | Requires an encoded-placeholder extension |
-| FlClashX | **flclashx://install-config?url={{SUBSCRIPTION_LINK_ENCODED}}** | Mihomo / **MIHOMO** | Requires an encoded-placeholder extension |
-| v2rayNG | **v2rayng://install-config?url={{SUBSCRIPTION_LINK_ENCODED}}** | Xray-family; response selected by panel rules | Requires an encoded-placeholder extension |
+| Client | URI template | Target / response | Default Response Rule | Current page formatter |
+| --- | --- | --- | --- | --- |
+| Happ | **happ://add/{{SUBSCRIPTION_LINK}}** | Client-managed | Fallback Base64 | Ready: raw path placeholder |
+| Prizrak-Box | **prizrak-box://install-config?url={{SUBSCRIPTION_LINK}}** | Mihomo / **MIHOMO** | Mihomo Clients | Ready for documented plain HTTPS URL shape |
+| Stash | **stash://install-config?url={{SUBSCRIPTION_LINK_ENCODED}}** | Stash / **STASH** | Stash (iOS, macOS) | Requires encoded placeholder |
+| Clash Verge Rev | **clash://install-config?url={{SUBSCRIPTION_LINK_ENCODED}}** | Mihomo / **MIHOMO** | Mihomo Clients | Requires encoded placeholder |
+| Karing | **karing://install-config?url={{SUBSCRIPTION_LINK_ENCODED}}&name=Remnawave** | sing-box / **SINGBOX** by current default rule | Sing-box clients | Requires encoded placeholder |
+| sing-box for Android (SFA) | **sing-box://import-remote-profile?url={{SUBSCRIPTION_LINK_ENCODED}}#Remnawave** | sing-box / **SINGBOX** | Sing-box clients | Requires encoded placeholder |
+| FlClashX | **flclashx://install-config?url={{SUBSCRIPTION_LINK_ENCODED}}** | Mihomo / **MIHOMO** | Mihomo Clients | Requires encoded placeholder |
+| v2rayNG | **v2rayng://install-config?url={{SUBSCRIPTION_LINK_ENCODED}}** | Xray-family / **XRAY_BASE64** by current fallback | Fallback Base64 | Requires encoded placeholder |
 
 ### Why encoding matters
 
 For schemes that place a subscription URL in a query parameter, the target URL should be encoded as **one query value**. Otherwise **?**, **&**, **#** or percent-escapes inside the subscription URL can be interpreted as part of the outer deep link.
+
+Karing's upstream README lists Windows 10+, Android 8+, Linux, iOS 15+, macOS 12+ and tvOS 17+. These are app support floors; the deeplink scheme still depends on system scheme registration and app settings.
 
 The requirement is explicit in the upstream docs/code:
 
@@ -124,7 +126,7 @@ Source: [Remnawave default response rules](https://github.com/remnawave/template
 
 ## Deferred / not promoted
 
-The registry leaves Shadowrocket, Streisand, Koala Clash and Clash Meta Android as deferred candidates. Their entries appear in one or more Remnawave template/config snapshots, but this pass did not establish a stable, current first-party URI contract for the exact app/version. They should be added only after checking the app’s own docs or source and testing an actual import.
+The registry leaves Shadowrocket, Streisand, Koala Clash, Clash Meta Android, Clash Mi and VPN4TV/Hiddify as deferred candidates. Their entries appear in one or more Remnawave template/config snapshots, but this pass did not establish a stable, current first-party URI contract (or exact core/response mapping) for the app/version. They should be added only after checking the app’s own docs or source and testing an actual import.
 
 ## Validation boundary
 
