@@ -38,6 +38,7 @@ This command prints URI templates with placeholders only. It never constructs a 
 | Client | URI template | Target / response | Default Response Rule | Current page formatter |
 | --- | --- | --- | --- | --- |
 | Happ | **happ://add/{{SUBSCRIPTION_LINK}}** | Client-managed | Fallback Base64 | Ready: raw path placeholder |
+| Hiddify | **hiddify://import/{{SUBSCRIPTION_LINK}}** | sing-box-based app / **XRAY_BASE64** by current fallback | Fallback Base64 | Ready: raw path-style sublink; present in Remnawave's VPN4TV Android TV block |
 | Hiddify | **hiddify://import/{{SUBSCRIPTION_LINK}}** | sing-box app / **XRAY_BASE64** by current fallback | Fallback Base64 | Ready: raw path-style sublink |
 | Prizrak-Box | **prizrak-box://install-config?url={{SUBSCRIPTION_LINK}}** | Mihomo / **MIHOMO** | Mihomo Clients | Ready for documented plain HTTPS URL shape |
 | Stash | **stash://install-config?url={{SUBSCRIPTION_LINK_ENCODED}}** | Stash / **STASH** | Stash (iOS, macOS) | Requires encoded placeholder |
@@ -113,7 +114,7 @@ The order matters: a modern Clash Verge Rev User-Agent matches the Mihomo rule b
 
 Two caveats for this repository:
 
-- Happ and v2rayNG currently fall through to `XRAY_BASE64` in the upstream default Response Rules; this repository's Xray target generates `XRAY_JSON` fragments, not Base64 share-link output. To use the Xray JSON artifacts, the operator must deliberately configure a compatible earlier response rule and verify the resulting payload in the actual client. Hiddify also falls through to `XRAY_BASE64` by default; its official docs say the app can import Xray/V2Ray-style share-link subscriptions, but this repository does not generate that Base64 payload.
+- Happ and v2rayNG currently fall through to `XRAY_BASE64` in the upstream default Response Rules; this repository's Xray target generates `XRAY_JSON` fragments, not Base64 share-link output. To use the Xray JSON artifacts, the operator must deliberately configure a compatible earlier response rule and verify the resulting payload in the actual client. Hiddify also falls through to `XRAY_BASE64` by default; its official docs say the app can import Xray/V2Ray-style share-link subscriptions, but this repository does not generate that Base64 payload. The current Remnawave default subscription-page config includes the Hiddify URI in its `vpn4tv` Android TV guide block; the app itself has broader platform support.
 - Response-rule behavior can be customized in Remnawave. The table describes the upstream default snapshot, not an immutable requirement. The deeplink registry records the observed default rule per client and the source snapshot used for review.
 
 Source: [Remnawave default response rules](https://github.com/remnawave/templates/blob/main/remnawave-default/response-rules/srr-default-config.json).
