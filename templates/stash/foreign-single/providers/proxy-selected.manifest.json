@@ -1,0 +1,14 @@
+{
+  "id": "stash-provider-proxy-selected",
+  "version": 1,
+  "name": "Stash proxy selected Rule Provider",
+  "description": "Local Stash classical YAML provider generated from sources/domains/proxy-selected-new.txt.",
+  "target": "stash",
+  "output_type": "yaml",
+  "template": "templates/stash/foreign-single/providers/proxy-selected.template.yaml",
+  "output": "dist/stash/foreign-single/rules/proxy-selected.yaml",
+  "variables": [],
+  "required_paths": [
+    "payload"
+  ]
+}
