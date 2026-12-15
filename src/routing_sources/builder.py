@@ -73,7 +73,13 @@ def resolve_variables(manifest: TemplateManifest, supplied: dict[str, Any]) -> d
     return resolved
 
 
-def _read_include(repo_root: Path, relative: str, transform: str | None = None) -> list[Any]:
+def _read_include(
+    repo_root: Path,
+    relative: str,
+    transform: str | None = None,
+    transform_argument: str | None = None,
+    variables: dict[str, Any] | None = None,
+) -> list[Any]:
     source = _safe_repo_path(repo_root, relative)
     raw_text = source.read_text(encoding="utf-8")
     entries = [
@@ -140,6 +146,34 @@ def _read_include(repo_root: Path, relative: str, transform: str | None = None) 
         record = _singbox_headless_ip_rule(rules)
         return [record] if record else []
 
+    if transform == "singbox-domain-var":
+        if not transform_argument or variables is None or transform_argument not in variables:
+            raise BuildError(
+                f"Missing template variable for sing-box source transform: {transform_argument!r}"
+            )
+        outbound = variables[transform_argument]
+        if not isinstance(outbound, str):
+            raise BuildError(
+                f"sing-box outbound variable {transform_argument!r} must be a string"
+            )
+        return _singbox_domain_records(
+            parse_domain_source(raw_text, relative), outbound, relative
+        )
+    if transform == "singbox-ip-var":
+        if not transform_argument or variables is None or transform_argument not in variables:
+            raise BuildError(
+                f"Missing template variable for sing-box source transform: {transform_argument!r}"
+            )
+        outbound = variables[transform_argument]
+        if not isinstance(outbound, str):
+            raise BuildError(
+                f"sing-box outbound variable {transform_argument!r} must be a string"
+            )
+        return _singbox_ip_records(parse_ip_source(raw_text, relative), outbound, relative)
+    if transform_argument is not None:
+        raise BuildError(
+            f"Transform {transform!r} does not accept a variable argument"
+        )
     if transform.startswith("singbox-domain-"):
         outbound = transform.removeprefix("singbox-domain-")
         return _singbox_domain_records(
@@ -319,10 +353,16 @@ def _singbox_ip_rules(
     return _singbox_ip_records(rules, outbound, source)
 
 
-def _expand_includes(value: Any, repo_root: Path, *, in_array: bool = False) -> Any:
+def _expand_includes(
+    value: Any,
+    repo_root: Path,
+    variables: dict[str, Any],
+    *,
+    in_array: bool = False,
+) -> Any:
     if isinstance(value, dict):
         return {
-            key: _expand_includes(item, repo_root, in_array=False)
+            key: _expand_includes(item, repo_root, variables, in_array=False)
             for key, item in value.items()
         }
     if isinstance(value, list):
@@ -331,9 +371,9 @@ def _expand_includes(value: Any, repo_root: Path, *, in_array: bool = False) -> 
             if isinstance(item, str):
                 match = _INCLUDE.fullmatch(item)
                 if match:
-                    expanded.extend(_read_include(repo_root, match.group(1), match.group(2)))
+                    expanded.extend(_read_include(repo_root, match.group(1), match.group(2), match.group(3), variables))
                     continue
-            expanded.append(_expand_includes(item, repo_root, in_array=True))
+            expanded.append(_expand_includes(item, repo_root, variables, in_array=True))
         return expanded
     if isinstance(value, str):
         match = _INCLUDE.fullmatch(value)
@@ -383,7 +423,7 @@ def build_template(
         raise BuildError(f"Template {manifest.id}: invalid {manifest.output_type.upper()} template: {exc}") from exc
 
     variables = resolve_variables(manifest, supplied_variables or {})
-    document = _expand_includes(document, repo_root)
+    document = _expand_includes(document, repo_root, variables)
     document = _expand_variables(document, variables)
     validate_output(document, manifest)
     return document
