@@ -1,0 +1,35 @@
+{
+  "id": "stash-foreign-single",
+  "version": 1,
+  "name": "Stash Foreign Single Bundle",
+  "target": "stash",
+  "artifacts": [
+    {
+      "template_id": "stash-foreign-single",
+      "path": "config.yaml",
+      "variables": [
+        "proxy_name"
+      ]
+    },
+    {
+      "template_id": "stash-provider-ads",
+      "path": "rules/ads.yaml"
+    },
+    {
+      "template_id": "stash-provider-bittorrent-trackers",
+      "path": "rules/bittorrent-trackers.yaml"
+    },
+    {
+      "template_id": "stash-provider-proxy-selected",
+      "path": "rules/proxy-selected.yaml"
+    },
+    {
+      "template_id": "stash-provider-direct-local",
+      "path": "rules/direct-local.yaml"
+    },
+    {
+      "template_id": "stash-provider-private-reserved",
+      "path": "rules/private-reserved.yaml"
+    }
+  ]
+}
