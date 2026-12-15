@@ -1,0 +1,12 @@
+{
+  "id": "xray-foreign-single-settings",
+  "version": 1,
+  "name": "Xray Foreign Single Routing Settings",
+  "description": "Domain matcher and resolution strategy for the foreign-single profile.",
+  "target": "xray",
+  "output_type": "json",
+  "template": "templates/xray/routing.settings.template.json",
+  "output": "dist/xray/foreign-single/routing.settings.json",
+  "variables": [],
+  "required_paths": ["domainMatcher", "domainStrategy"]
+}
