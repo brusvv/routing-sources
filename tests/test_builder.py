@@ -5,7 +5,7 @@ import pytest
 
 from routing_sources.builder import build_template
 from routing_sources.errors import BuildError
-from routing_sources.manifest import (discover_manifests, load_manifest)
+from routing_sources.manifest import discover_manifests, load_manifest
 
 
 ROOT = Path(__file__).resolve().parents[1]
