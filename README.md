@@ -1,12 +1,40 @@
 # routing-sources
 
-Reusable routing and DNS source lists for Xray-compatible client configurations.
+Reusable routing sources and deterministic rule-template builds for multiple client and proxy engines.
 
-- `sources/domains/`: domain matchers, one per line; prefixes such as `domain:`, `full:`, and `regexp:` are preserved.
+## Repository layout
+
+- `sources/domains/`: domain matchers, one per line; Xray prefixes such as `domain:`, `full:` and `regexp:` are preserved as source data.
 - `sources/ip/`: CIDR ranges, one per line.
-- `templates/xray/`: JSON fragments for routing and DNS.
-- `docs/`: provenance and validation notes.
+- `templates/<target>/`: versioned target-specific templates and manifests.
+- `src/routing_sources/`: offline template catalog and build CLI.
+- `docs/`: source provenance, validation and template-engine contract.
+- `tests/`: isolated build and security tests.
 
-The templates contain `@include:` markers and `__BALANCER_TAG__`; expand/substitute them before use. They are fragments, not standalone Xray configurations.
+## Quick start
 
-Source lists were extracted from profile files supplied in this conversation on 2026-12-05 and 2026-12-08. They are not independently verified universal blocklists. Review policy, ordering, and outbound tags before deployment.
+Python 3.10+:
+
+```bash
+python -m pip install -e ".[dev]"
+routing-sources list
+routing-sources build xray-foreign-single --var balancer_tag=foreign
+routing-sources build xray-foreign-single-settings
+routing-sources build xray-foreign-single-dns
+pytest
+```
+
+Use `-o path/to/file.json` to write the rendered JSON artifact. Builds are offline and never deploy or modify a live proxy.
+
+## Template engine v0.1
+
+Each template has a versioned `manifest.json` that declares its target, output, source template, typed variables and validation requirements. `@include:path/to/list.txt` expands a source list. A complete JSON string value `${variable_name}` is replaced with a type-checked JSON value; arbitrary string interpolation is intentionally not supported.
+
+The first backend is Xray JSON because the current repository already contains Xray fragments. The manifest/catalog contract is target-neutral and is designed to add native Mihomo YAML, sing-box JSON, Stash and other adapters without conflating their schemas.
+
+## Important
+
+- Mihomo and legacy Clash are distinct targets; do not generate one by renaming the other.
+- Source lists are not universal threat-intelligence feeds. Review provenance, duplicates, overlaps and policy order.
+- A successful build validates repository-level structure, not compatibility with every deployed core version. Run a version-pinned native validator and representative route tests before deployment.
+- Consumers should pin this repository to an immutable commit or release. Do not fetch a moving branch in production.
