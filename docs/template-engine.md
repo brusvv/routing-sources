@@ -22,7 +22,7 @@ Optional fields: `description`, `output_type`, `variables`, `required_paths`, `r
 
 A variable has a stable name, type, required/default semantics, source classification and description. Supported types: string, integer, number, boolean. User-provided values are never interpolated into raw JSON text: the renderer replaces an entire JSON string token of the form `${variable_name}` with a correctly typed JSON value. This avoids quoting/injection errors.
 
-Source includes use `@include:relative/path.txt` as a complete JSON string item. Include expansion is permitted only inside JSON arrays or at a top-level value where a list is expected. Includes resolve relative to the repository root; path traversal and missing files are rejected. Comments and empty lines are skipped; order and duplicate entries are preserved intentionally in v1.
+Source includes use `@include:relative/path.txt` as a complete JSON string item and are permitted only inside JSON arrays. Includes resolve relative to the repository root; path traversal and missing files are rejected. Comments and empty lines are skipped; order and duplicate entries are preserved intentionally in v1. Nested includes and variable placeholders inside source lists are rejected.
 
 ## Build and validate
 
