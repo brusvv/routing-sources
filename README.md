@@ -24,6 +24,8 @@ routing-sources build xray-foreign-single-dns
 routing-sources build mihomo-foreign-single --var proxy_name=EXISTING_PROXY
 routing-sources build sing-box-foreign-single --var proxy_name=proxy
 routing-sources profiles
+routing-sources deeplinks
+routing-sources deeplinks --platform android
 routing-sources build-profile xray-foreign-single --var balancer_tag=foreign -o dist/bundles/xray
 routing-sources build-profile mihomo-foreign-single --var proxy_name=EXISTING_PROXY -o dist/bundles/mihomo
 routing-sources build-profile mihomo-foreign-single-inline --var proxy_name=EXISTING_PROXY -o dist/bundles/mihomo-inline
