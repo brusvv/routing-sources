@@ -9,12 +9,6 @@
   "output": "dist/sing-box/foreign-single/route.json",
   "variables": [
     {
-      "name": "direct_name",
-      "type": "string",
-      "required": true,
-      "description": "Name of an existing sing-box direct outbound."
-    },
-    {
       "name": "proxy_name",
       "type": "string",
       "required": true,
