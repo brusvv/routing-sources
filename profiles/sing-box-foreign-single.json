@@ -1,0 +1,35 @@
+{
+  "id": "sing-box-foreign-single",
+  "version": 1,
+  "name": "sing-box Foreign Single Bundle",
+  "target": "sing-box",
+  "artifacts": [
+    {
+      "template_id": "sing-box-foreign-single",
+      "path": "config.json",
+      "variables": [
+        "proxy_name"
+      ]
+    },
+    {
+      "template_id": "sing-box-ruleset-ads",
+      "path": "rules/ads.json"
+    },
+    {
+      "template_id": "sing-box-ruleset-bittorrent-trackers",
+      "path": "rules/bittorrent-trackers.json"
+    },
+    {
+      "template_id": "sing-box-ruleset-proxy-selected",
+      "path": "rules/proxy-selected.json"
+    },
+    {
+      "template_id": "sing-box-ruleset-direct-local",
+      "path": "rules/direct-local.json"
+    },
+    {
+      "template_id": "sing-box-ruleset-private-reserved",
+      "path": "rules/private-reserved.json"
+    }
+  ]
+}
