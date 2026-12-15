@@ -1,0 +1,17 @@
+{
+  "id": "mihomo-remnawave-foreign-single",
+  "version": 1,
+  "name": "Mihomo Remnawave Foreign Single",
+  "description": "Remnawave-native MIHOMO subscription template. Preserves its proxy injection markers and embeds all routing sources as inline rule providers.",
+  "target": "mihomo",
+  "output_type": "yaml",
+  "template": "templates/mihomo/remnawave/foreign-single/config.template.yaml",
+  "output": "dist/remnawave/mihomo/config.yaml",
+  "variables": [],
+  "required_paths": [
+    "proxies",
+    "proxy-groups",
+    "rule-providers",
+    "rules"
+  ]
+}
