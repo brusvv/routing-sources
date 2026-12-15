@@ -54,12 +54,15 @@
       "core_target": null,
       "notes": [
         "The current Remnawave default subscription-page template already uses this form.",
-        "The scheme imports a subscription; it does not select a Remnawave response type by itself."
+        "The scheme imports a subscription; it does not select a Remnawave response type by itself.",
+        "The current default Response Rules contain no dedicated Happ rule, so Happ falls through to XRAY_BASE64 unless the operator adds an earlier matching rule."
       ],
       "sources": [
         "https://github.com/remnawave/templates/blob/main/remnawave-default/subscription-page/subscription-page-default-config.json",
         "https://github.com/Flyfrog-LLC/Happ-docs/blob/main/faq/adding-configuration-subscription.md"
-      ]
+      ],
+      "response_type": "XRAY_BASE64",
+      "default_response_rule": "Fallback Base64"
     },
     {
       "id": "stash",
@@ -84,7 +87,8 @@
       "notes": [
         "Stash documents the target URL as URL-encoded.",
         "The current Remnawave default page template uses the raw placeholder; keep that as a legacy example, not the strict encoding contract."
-      ]
+      ],
+      "default_response_rule": "Stash (iOS, macOS)"
     },
     {
       "id": "clash-verge-rev",
@@ -110,7 +114,8 @@
         "The registered URI scheme is clash://, but the client uses the Mihomo core.",
         "The URI scheme name clash is not Remnawave's legacy CLASH response type. Use MIHOMO for modern Mihomo-based clients.",
         "The official guide states that the URL value must be URI-encoded when it contains additional parameters."
-      ]
+      ],
+      "default_response_rule": "Mihomo Clients"
     },
     {
       "id": "karing",
@@ -130,8 +135,8 @@
       "encoding": "percent-encode-query-parameters",
       "template_engine_status": "requires-encoded-placeholder",
       "evidence": "client-official-url-scheme-docs",
-      "core_target": null,
-      "response_type": null,
+      "core_target": "sing-box",
+      "response_type": "SINGBOX",
       "sources": [
         "https://github.com/karingx/karing-docu/blob/main/docs/cooperation/scheme.md",
         "https://github.com/karingx/karing-docu/blob/main/i18n/en/docusaurus-plugin-content-docs/current/cooperation/menu.md"
@@ -140,8 +145,10 @@
         "The app documents both karing:// and clash:// import routes.",
         "Karing's system scheme listener can be enabled in the app settings.",
         "The URL and extra parameters must be URL-encoded.",
-        "The upstream Karing README lists Windows 10+, Android 8+, Linux, iOS 15+, macOS 12+ and tvOS 17+."
-      ]
+        "The upstream Karing README lists Windows 10+, Android 8+, Linux, iOS 15+, macOS 12+ and tvOS 17+.",
+        "The current Remnawave default Response Rules include the `karing` User-Agent in the SINGBOX response rule; a different user-defined rule can override this."
+      ],
+      "default_response_rule": "Sing-box clients"
     },
     {
       "id": "sing-box-for-android",
@@ -165,7 +172,8 @@
         "The scheme is explicitly registered by the Android app for host import-remote-profile.",
         "The app parses the URI and imports the remote profile; this is confirmed for SFA on Android, not every third-party sing-box GUI.",
         "The name after # is URL-encoded by the generic sing-box client contract; the registry uses a fixed ASCII name to avoid requiring username encoding."
-      ]
+      ],
+      "default_response_rule": "Sing-box clients"
     },
     {
       "id": "flclashx",
@@ -192,7 +200,8 @@
       "notes": [
         "The FlClashX README documents a URL-encoded subscription value.",
         "The README says this install-config link adds the profile immediately without a separate confirmation step; treat it as a sensitive import action."
-      ]
+      ],
+      "default_response_rule": "Mihomo Clients"
     },
     {
       "id": "prizrak-box",
@@ -217,7 +226,8 @@
         "The upstream README documents the install-config query form with a raw HTTPS URL example and says subscription query parameters are preserved.",
         "The current Remnawave subscription URL builder removes its own query and hash before appending the short UUID, which fits the documented simple URL shape.",
         "Re-test if the subscription URL format changes or additional query parameters are introduced."
-      ]
+      ],
+      "default_response_rule": "Mihomo Clients"
     },
     {
       "id": "v2rayng",
@@ -232,7 +242,7 @@
       "template_engine_status": "requires-encoded-placeholder",
       "evidence": "client-android-manifest-and-url-import-handler",
       "core_target": "xray",
-      "response_type": null,
+      "response_type": "XRAY_BASE64",
       "sources": [
         "https://github.com/2dust/v2rayNG/blob/master/V2rayNG/app/src/main/AndroidManifest.xml",
         "https://github.com/2dust/v2rayNG/blob/master/V2rayNG/app/src/main/java/com/v2ray/ang/vm/UrlSchemeViewModel.kt",
@@ -241,8 +251,10 @@
       "notes": [
         "The Android app registers v2rayng:// for install-config and reads the url query parameter.",
         "The import handler URL-decodes the extracted URL. Use a single encoded URL value and test against the exact client build.",
-        "The app's own response format should still be selected separately by Remnawave Response Rules."
-      ]
+        "The app's own response format should still be selected separately by Remnawave Response Rules.",
+        "The current default Response Rules do not contain a dedicated v2rayNG rule, so it reaches XRAY_BASE64 unless the operator adds an earlier matching rule. This repository's Xray target generates XRAY_JSON fragments, not XRAY_BASE64 share-link output."
+      ],
+      "default_response_rule": "Fallback Base64"
     }
   ],
   "deferred_candidates": [
@@ -277,5 +289,6 @@
       "remnawave/backend": "6853666801d6d1925b6aec55824106100485777a"
     },
     "note": "These are source snapshots inspected for this registry review, not client release/version pins."
-  }
+  },
+  "default_response_rules_source": "https://github.com/remnawave/templates/blob/main/remnawave-default/response-rules/srr-default-config.json"
 }
