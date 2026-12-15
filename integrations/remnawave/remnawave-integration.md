@@ -123,9 +123,9 @@ The default core mapping remains:
 
 | User-Agent family | Response type | Template selected by the fragment |
 | --- | --- | --- |
-| Mihomo / modern Clash-family clients | `MIHOMO` | Routing Sources Mihomo |
-| Stash | `STASH` | Routing Sources Stash |
-| SFA, Karing, sing-box | `SINGBOX` | Routing Sources Sing-box |
+| Mihomo / modern Clash-family clients | `MIHOMO` | Mihomo Remnawave Foreign Single |
+| Stash | `STASH` | Stash Remnawave Foreign Single |
+| SFA, Karing, sing-box | `SINGBOX` | sing-box Remnawave Foreign Single |
 | Legacy Clash core | `CLASH` | Not provided here |
 | Unmatched clients | `XRAY_BASE64` | Keep the default fallback |
 
