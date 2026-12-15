@@ -7,7 +7,7 @@
     "type": "field"
   },
   {
-    "balancerTag": "__BALANCER_TAG__",
+    "balancerTag": "${balancer_tag}",
     "inboundTag": [
       "dns-remote",
       "dns-core"
@@ -41,7 +41,7 @@
     "type": "field"
   },
   {
-    "balancerTag": "__BALANCER_TAG__",
+    "balancerTag": "${balancer_tag}",
     "domain": [
       "@include:sources/domains/proxy-selected-new.txt"
     ],
@@ -68,7 +68,7 @@
     "type": "field"
   },
   {
-    "balancerTag": "__BALANCER_TAG__",
+    "balancerTag": "${balancer_tag}",
     "network": "tcp,udp",
     "type": "field"
   }
