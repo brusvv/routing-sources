@@ -32,9 +32,8 @@
       "path": "rules/private-reserved.json"
     }
   ],
-  "remnawave_response_types": [
-    "SINGBOX"
-  ],
+  "remnawave_response_types": [],
   "client_agents": [],
-  "feature_preset": "local-source-rule-sets"
+  "feature_preset": "local-source-rule-sets",
+  "delivery_mode": "sidecar-bundle"
 }
