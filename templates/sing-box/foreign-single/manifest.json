@@ -1,0 +1,19 @@
+{
+  "id": "sing-box-foreign-single",
+  "version": 1,
+  "name": "sing-box Foreign Single Routing",
+  "description": "Native sing-box JSON route rules using current action-based rule format.",
+  "target": "sing-box",
+  "output_type": "json",
+  "template": "templates/sing-box/foreign-single/config.template.json",
+  "output": "dist/sing-box/foreign-single/route.json",
+  "variables": [
+    {
+      "name": "proxy_name",
+      "type": "string",
+      "required": true,
+      "description": "Name of an existing sing-box outbound used as the final route."
+    }
+  ],
+  "required_paths": ["route.rules", "route.final"]
+}
