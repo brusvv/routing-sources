@@ -2,7 +2,7 @@
   "id": "mihomo-foreign-single-inline",
   "version": 1,
   "name": "Mihomo Foreign Single Inline",
-  "description": "Self-contained Mihomo YAML routing fragment with inline rules and no external provider files.",
+  "description": "Self-contained Mihomo YAML fragment using type:inline classical rule providers; no sidecar files are required.",
   "target": "mihomo",
   "output_type": "yaml",
   "template": "templates/mihomo/foreign-single-inline/config.template.yaml",
@@ -17,6 +17,7 @@
   ],
   "required_paths": [
     "rules",
-    "proxy-groups"
+    "proxy-groups",
+    "rule-providers"
   ]
 }
