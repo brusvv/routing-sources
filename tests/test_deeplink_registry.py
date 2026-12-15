@@ -105,3 +105,33 @@ def test_remnawave_formatter_capabilities_are_explicit():
         "SUBSCRIPTION_LINK_ENCODED",
         "USERNAME_ENCODED",
     }
+
+
+
+def test_platforms_and_source_snapshot_are_explicit():
+    registry = load_registry()
+    allowed_platforms = {
+        "ios", "android", "windows", "linux", "macos", "androidTV", "appleTV"
+    }
+
+    snapshot = registry["review_snapshot"]
+    assert snapshot["verified_at"] == registry["updated"]
+    assert all(
+        re.fullmatch(r"[0-9a-f]{40}", sha)
+        for sha in snapshot["github_revisions"].values()
+    )
+
+    for client in registry["clients"]:
+        platforms = client["platforms"]
+        assert platforms
+        assert len(platforms) == len(set(platforms))
+        assert set(platforms) <= allowed_platforms
+
+
+def test_karing_platforms_match_upstream_supported_platforms():
+    registry = load_registry()
+    karing = next(client for client in registry["clients"] if client["id"] == "karing")
+
+    assert set(karing["platforms"]) == {
+        "android", "ios", "windows", "linux", "macos", "appleTV"
+    }
