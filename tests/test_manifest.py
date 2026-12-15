@@ -38,7 +38,7 @@ def test_rejects_duplicate_variable_names(tmp_path: Path):
 
 def test_rejects_unknown_output_type(tmp_path: Path):
     path = tmp_path / "manifest.json"
-    write_manifest(path, output_type="yaml")
+    write_manifest(path, output_type="toml")
     with pytest.raises(ManifestError, match="unsupported output_type"):
         load_manifest(path)
 
