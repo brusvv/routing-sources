@@ -109,7 +109,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 preset = profile.feature_preset or "-"
                 print(
                     f"{profile.id:36} {profile.target:12} "
-                    f"{response_types:20} {preset:24} v{profile.version}  {profile.name}"
+                    f"{response_types:20} {preset:24} "
+                    f"{profile.delivery_mode:18} v{profile.version}  {profile.name}"
                 )
                 if profile.client_agents:
                     print(f"  clients: {', '.join(profile.client_agents)}")
