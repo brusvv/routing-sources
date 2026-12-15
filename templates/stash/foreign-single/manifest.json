@@ -1,0 +1,23 @@
+{
+  "id": "stash-foreign-single",
+  "version": 1,
+  "name": "Stash Foreign Single",
+  "description": "Native Stash YAML route fragment referencing local classical rule providers.",
+  "target": "stash",
+  "output_type": "yaml",
+  "template": "templates/stash/foreign-single/config.template.yaml",
+  "output": "dist/stash/foreign-single/config.yaml",
+  "variables": [
+    {
+      "name": "proxy_name",
+      "type": "string",
+      "required": true,
+      "description": "Existing Stash proxy or proxy-group tag selected by this profile."
+    }
+  ],
+  "required_paths": [
+    "rules",
+    "proxy-groups",
+    "rule-providers"
+  ]
+}
