@@ -1,5 +1,5 @@
-regexp:^bt[0-9]*\\.t-ru\\.org$
-regexp:^bt[0-9]*\\.nnm-club\\.[a-z]+$
+regexp:^bt[0-9]*\.t-ru\.org$
+regexp:^bt[0-9]*\.nnm-club\.[a-z]+$
 full:retracker.local
 full:tracker.opentrackr.org
 full:open.stealth.si
