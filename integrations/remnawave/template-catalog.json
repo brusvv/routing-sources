@@ -115,5 +115,27 @@
     "ci_simulates_panel_injection": true,
     "real_panel_staging_test": false,
     "notes": "The native fixtures validate a representative post-injection config. They do not execute the Remnawave Panel backend."
+  },
+  "xray_json_response_rule": {
+    "response_type": "XRAY_JSON",
+    "template_name": "Xray Remnawave Foreign Single",
+    "included_in_generic_response_rule_fragment": false,
+    "reason": "No universal Xray JSON client User-Agent pattern has been verified for all clients; operators must add a specific earlier rule after capturing the intended app's User-Agent.",
+    "required_response_modifications": {
+      "subscriptionTemplate": "Xray Remnawave Foreign Single",
+      "ignoreHostXrayJsonTemplate": true
+    },
+    "output_shape": "JSON array with one rendered config object per resolved host",
+    "host_template_precedence": "A host-level Xray JSON template takes precedence over the Response Rule template unless ignoreHostXrayJsonTemplate is true.",
+    "docs": "integrations/remnawave/remnawave-integration.md"
+  },
+  "template_lookup_contract": {
+    "key": [
+      "templateType",
+      "name"
+    ],
+    "matching": "exact",
+    "fallback": "Default template for the selected response type when the requested template name is not found",
+    "operational_warning": "A misspelled or wrong-core template name can silently fall back to Default. Verify the exact name and core in the Panel."
   }
 }
