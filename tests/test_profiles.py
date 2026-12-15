@@ -191,11 +191,11 @@ def test_stash_bundle_builds_config_and_all_five_rule_providers():
 
 
 
-def test_mihomo_profile_uses_current_remnawave_response_type_only():
+def test_mihomo_sidecar_profile_is_not_a_subscription_response():
     profile = get_profile("mihomo-foreign-single")
 
     assert profile.target == "mihomo"
-    assert profile.remnawave_response_types == ("MIHOMO",)
+    assert profile.remnawave_response_types == ()
     assert profile.client_agents == ()
     assert profile.delivery_mode == "sidecar-bundle"
 
@@ -216,7 +216,7 @@ def test_profile_accepts_arbitrary_user_defined_client_agent_names(tmp_path: Pat
     profile = load_profile(profile_path, MANIFESTS)
 
     assert profile.target == "mihomo"
-    assert profile.remnawave_response_types == ("MIHOMO",)
+    assert profile.remnawave_response_types == ()
     assert profile.client_agents == (
         "My custom Android client",
         "Desktop Agent / nightly",
