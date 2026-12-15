@@ -1,0 +1,58 @@
+# Versioned routing template engine
+
+## Purpose
+
+This repository is the independent source and template project. It owns reusable rule lists, manifests, target templates and deterministic build artifacts. It does not own Remnawave API calls, live server deployment, client detection or the server-deployment UI.
+
+## Concepts
+
+- **Source:** a maintained text file containing domains or CIDRs.
+- **Template:** a target-format document with controlled include and variable placeholders.
+- **Manifest:** versioned metadata describing the template, its target, output, variables and validation requirements.
+- **Build:** deterministic expansion of sources and typed variables into a target artifact.
+- **Consumer:** another project (such as server-deployment) that pins this repository to a commit and consumes built artifacts.
+
+## Manifest contract (v1)
+
+Manifests are JSON so the first implementation has no YAML runtime dependency.
+
+Required fields: `id`, `version`, `name`, `target`, `template`, `output`.
+
+Optional fields: `description`, `output_type`, `variables`, `required_paths`, `required_tags`.
+
+A variable has a stable name, type, required/default semantics, source classification and description. Supported types: string, integer, number, boolean. User-provided values are never interpolated into raw JSON text: the renderer replaces an entire JSON string token of the form `${variable_name}` with a correctly typed JSON value. This avoids quoting/injection errors.
+
+Source includes use `@include:relative/path.txt` as a complete JSON string item. Include expansion is permitted only inside JSON arrays or at a top-level value where a list is expected. Includes resolve relative to the repository root; path traversal and missing files are rejected. Comments and empty lines are skipped; order and duplicate entries are preserved intentionally in v1.
+
+## Build and validate
+
+Install for development:
+
+```bash
+python -m pip install -e ".[dev]"
+pytest
+```
+
+List templates:
+
+```bash
+routing-sources list
+```
+
+Build one template:
+
+```bash
+routing-sources build xray-foreign-single --var balancer_tag=foreign
+```
+
+Write artifacts to stdout by default or use `-o path/to/output.json`.
+
+CI runs lint, tests and deterministic template catalog builds. Generated `dist/` artifacts are build outputs and should not be committed unless a release workflow explicitly requires them.
+
+## Safety and scope
+
+- Builds are offline and deterministic; no network access occurs during compilation.
+- Includes are confined to the repository root.
+- A template does not deploy itself.
+- A successful JSON build is not proof that the deployed Xray/core version accepts the configuration. Consumers still run version-pinned native validation and runtime route probes.
+- Existing source lists are not universal threat intelligence. Review provenance, duplicates, overlaps and rule order.
