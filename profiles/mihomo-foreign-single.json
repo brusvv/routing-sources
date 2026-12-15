@@ -36,5 +36,6 @@
     "MIHOMO",
     "CLASH"
   ],
-  "client_agents": []
+  "client_agents": [],
+  "feature_preset": "local-rule-providers"
 }
