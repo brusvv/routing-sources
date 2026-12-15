@@ -11,6 +11,7 @@ This repository is the independent source and template project. It owns reusable
 - **Manifest:** versioned metadata describing the template, its target, output, variables and validation requirements.
 - **Build:** deterministic expansion of sources and typed variables into a target artifact.
 - **Consumer:** another project (such as server-deployment) that pins this repository to a commit and consumes built artifacts.
+- **Build profile:** a validated manifest that groups several templates into one coherent client bundle, maps variables to the artifacts that need them and assigns safe relative output paths.
 
 ## Manifest contract (v1)
 
@@ -44,6 +45,16 @@ Build one template:
 ```bash
 routing-sources build xray-foreign-single --var balancer_tag=foreign
 ```
+
+List and build complete client bundles:
+
+```bash
+routing-sources profiles
+routing-sources build-profile mihomo-foreign-single --var proxy_name=EXISTING_PROXY -o dist/bundles/mihomo
+routing-sources build-profile sing-box-foreign-single --var proxy_name=proxy -o dist/bundles/sing-box
+```
+
+A profile validates template references, target compatibility, required variable mappings and unique safe artifact paths before rendering. All artifacts are rendered before the CLI writes the bundle. Variables are passed only to the templates that declare them.
 
 Write artifacts to stdout by default or use `-o path/to/output.json`.
 
