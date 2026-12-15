@@ -1,0 +1,21 @@
+{
+  "id": "stash-remnawave-foreign-single",
+  "version": 1,
+  "name": "Stash Remnawave Foreign Single",
+  "target": "stash",
+  "feature_preset": "remnawave-native-rules",
+  "delivery_mode": "single-document",
+  "remnawave_response_types": [
+    "STASH"
+  ],
+  "client_agents": [],
+  "artifacts": [
+    {
+      "template_id": "stash-remnawave-foreign-single",
+      "path": "stash.yaml",
+      "variables": [
+        "proxy_group"
+      ]
+    }
+  ]
+}
