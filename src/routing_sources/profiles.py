@@ -16,6 +16,7 @@ from .manifest import TemplateManifest
 
 _PROFILE_ID = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
 _RESPONSE_TYPE = re.compile(r"^[A-Z][A-Z0-9_]{0,63}$")
+_FEATURE_PRESET = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
 
 
 @dataclass(frozen=True, slots=True)
@@ -34,6 +35,7 @@ class BuildProfile:
     artifacts: tuple[ProfileArtifact, ...]
     remnawave_response_types: tuple[str, ...] = ()
     client_agents: tuple[str, ...] = ()
+    feature_preset: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -111,6 +113,14 @@ def load_profile(path, manifests: dict[str, TemplateManifest]) -> BuildProfile:
         profile_id=profile_id,
         field="client_agents",
     )
+    feature_preset = raw.get("feature_preset")
+    if feature_preset is not None and (
+        not isinstance(feature_preset, str)
+        or not _FEATURE_PRESET.fullmatch(feature_preset)
+    ):
+        raise ManifestError(
+            f"Profile {profile_id}: feature_preset must be a lowercase preset ID"
+        )
 
     raw_artifacts = raw.get("artifacts")
     if not isinstance(raw_artifacts, list) or not raw_artifacts:
@@ -194,6 +204,7 @@ def load_profile(path, manifests: dict[str, TemplateManifest]) -> BuildProfile:
         artifacts=tuple(artifacts),
         remnawave_response_types=response_types,
         client_agents=client_agents,
+        feature_preset=feature_preset,
     )
 
 
