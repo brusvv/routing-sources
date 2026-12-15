@@ -23,10 +23,14 @@ routing-sources build xray-foreign-single-settings
 routing-sources build xray-foreign-single-dns
 routing-sources build mihomo-foreign-single --var proxy_name=EXISTING_PROXY
 routing-sources build sing-box-foreign-single --var proxy_name=proxy
+routing-sources profiles
+routing-sources build-profile xray-foreign-single --var balancer_tag=foreign -o dist/bundles/xray
+routing-sources build-profile mihomo-foreign-single --var proxy_name=EXISTING_PROXY -o dist/bundles/mihomo
+routing-sources build-profile sing-box-foreign-single --var proxy_name=proxy -o dist/bundles/sing-box
 pytest
 ```
 
-Use `-o path/to/file.json` to write the rendered JSON artifact. Builds are offline and never deploy or modify a live proxy.
+Use `-o path/to/file.json` to write one rendered artifact. For a complete client bundle, use `routing-sources profiles` and `routing-sources build-profile <profile-id> -o <directory>`; the profile command renders the config fragment and all referenced local rule files together. Builds are offline and never deploy or modify a live proxy.
 
 ## Template engine v0.1
 
