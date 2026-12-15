@@ -70,7 +70,7 @@ def _parse_variables(args: argparse.Namespace) -> dict:
 def _write_profile_artifacts(output_dir: Path, artifacts) -> list[Path]:
     """Write a previously built bundle while refusing path/symlink escapes."""
     root = output_dir.resolve()
-    written: list[Path] = []
+    destinations: list[tuple[Path, str]] = []
     for artifact in artifacts:
         destination = root.joinpath(*Path(artifact.path).parts)
         resolved = destination.resolve()
@@ -80,9 +80,13 @@ def _write_profile_artifacts(output_dir: Path, artifacts) -> list[Path]:
             raise ValueError(
                 f"Profile artifact path escapes output directory: {artifact.path}"
             ) from exc
-        resolved.parent.mkdir(parents=True, exist_ok=True)
-        resolved.write_text(artifact.content, encoding="utf-8")
-        written.append(resolved)
+        destinations.append((resolved, artifact.content))
+
+    written: list[Path] = []
+    for destination, content in destinations:
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_text(content, encoding="utf-8")
+        written.append(destination)
     return written
 
 
