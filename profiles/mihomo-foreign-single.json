@@ -32,10 +32,8 @@
       "path": "rules/private-reserved.yaml"
     }
   ],
-  "remnawave_response_types": [
-    "MIHOMO",
-    "CLASH"
-  ],
+  "remnawave_response_types": [],
   "client_agents": [],
-  "feature_preset": "local-rule-providers"
+  "feature_preset": "local-rule-providers",
+  "delivery_mode": "sidecar-bundle"
 }
