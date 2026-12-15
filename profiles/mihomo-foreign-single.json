@@ -1,0 +1,35 @@
+{
+  "id": "mihomo-foreign-single",
+  "version": 1,
+  "name": "Mihomo Foreign Single Bundle",
+  "target": "mihomo",
+  "artifacts": [
+    {
+      "template_id": "mihomo-foreign-single",
+      "path": "config.yaml",
+      "variables": [
+        "proxy_name"
+      ]
+    },
+    {
+      "template_id": "mihomo-provider-ads",
+      "path": "rules/ads.yaml"
+    },
+    {
+      "template_id": "mihomo-provider-bittorrent-trackers",
+      "path": "rules/bittorrent-trackers.yaml"
+    },
+    {
+      "template_id": "mihomo-provider-proxy-selected",
+      "path": "rules/proxy-selected.yaml"
+    },
+    {
+      "template_id": "mihomo-provider-direct-local",
+      "path": "rules/direct-local.yaml"
+    },
+    {
+      "template_id": "mihomo-provider-private-reserved",
+      "path": "rules/private-reserved.yaml"
+    }
+  ]
+}
