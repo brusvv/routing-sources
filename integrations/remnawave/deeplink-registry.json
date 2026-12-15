@@ -21,7 +21,13 @@
         "The current formatter substitutes the subscription URL and username as raw strings.",
         "The URL constructor clears search, hash and auth from the current page URL before adding the user's short UUID.",
         "There is no current placeholder for a percent-encoded subscription URL or username."
-      ]
+      ],
+      "template_key_type": {
+        "package": "@remnawave/subscription-page-types",
+        "subscription_page_dependency_version": "0.5.1",
+        "declaration_source": "https://github.com/remnawave/backend/blob/main/libs/subscription-page/constants/template-keys.constant.ts",
+        "note": "The key union is derived from SUBSCRIPTION_PAGE_TEMPLATE_KEYS in the backend package, so new placeholders must be added there and released before subscription-page can typecheck against them."
+      }
     },
     "recommended_template_engine_extensions": [
       "SUBSCRIPTION_LINK_ENCODED",
@@ -267,7 +273,8 @@
       "karingx/karing": "989ad48ce4bfb25482be05449dfb8c82508bc22d",
       "SagerNet/sing-box-for-android": "8a3823d24d83290c7720899f26d1451c209107d1",
       "flclashx/FlClashX": "64d0ef0b758f6b466478cd9b38611c569b483133",
-      "2dust/v2rayNG": "200225f77bafeed77e6662df970fe064433fd08b"
+      "2dust/v2rayNG": "200225f77bafeed77e6662df970fe064433fd08b",
+      "remnawave/backend": "6853666801d6d1925b6aec55824106100485777a"
     },
     "note": "These are source snapshots inspected for this registry review, not client release/version pins."
   }
