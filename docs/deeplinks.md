@@ -24,6 +24,17 @@ Sources:
 
 The registry lives in [integrations/remnawave/deeplink-registry.json](../integrations/remnawave/deeplink-registry.json). It separates the URI scheme, target core, response type, URL location and encoding requirements. The registry does not assume that a client name determines the Remnawave response format.
 
+Inspect the curated registry from the repository CLI:
+
+```bash
+routing-sources deeplinks
+routing-sources deeplinks --platform android
+routing-sources deeplinks --status requires-encoded-placeholder
+routing-sources deeplinks --platform android --json
+```
+
+This command prints URI templates with placeholders only. It never constructs a user's subscription URL or embeds a short UUID.
+
 | Client | URI template | Target / response | Status in current Remnawave page formatter |
 | --- | --- | --- | --- |
 | Happ | **happ://add/{{SUBSCRIPTION_LINK}}** | Client-managed; no single target assumed | Ready: path-style link already appears in Remnawave default page config |
