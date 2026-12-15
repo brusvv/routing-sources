@@ -65,7 +65,7 @@ def resolve_variables(manifest: TemplateManifest, supplied: dict[str, Any]) -> d
     return resolved
 
 
-def _read_include(repo_root: Path, relative: str, transform: str | None = None) -> list[str]:
+def _read_include(repo_root: Path, relative: str, transform: str | None = None) -> list[Any]:
     source = _safe_repo_path(repo_root, relative)
     entries = [
         line.strip()
@@ -88,6 +88,12 @@ def _read_include(repo_root: Path, relative: str, transform: str | None = None) 
         if policy not in {"DIRECT", "REJECT", "PROXY"}:
             raise BuildError(f"Unsupported Mihomo IP policy transform: {transform}")
         return [_mihomo_ip_rule(entry, policy, relative) for entry in entries]
+    if transform.startswith("singbox-domain-"):
+        outbound = transform.removeprefix("singbox-domain-")
+        return _singbox_domain_rules(entries, outbound, relative)
+    if transform.startswith("singbox-ip-"):
+        outbound = transform.removeprefix("singbox-ip-")
+        return _singbox_ip_rules(entries, outbound, relative)
     raise BuildError(f"Unsupported source transform: {transform}")
 
 
@@ -108,6 +114,45 @@ def _mihomo_ip_rule(entry: str, policy: str, source: str) -> str:
         raise BuildError(f"Invalid CIDR in {source}: {entry}") from exc
     rule_type = "IP-CIDR" if network.version == 4 else "IP-CIDR6"
     return f"{rule_type},{network},{policy}"
+
+
+def _validate_outbound_name(outbound: str, source: str) -> str:
+    if not re.fullmatch(r"[A-Za-z0-9_.-]{1,64}", outbound):
+        raise BuildError(f"Invalid outbound name in source transform {source}: {outbound!r}")
+    return outbound
+
+
+def _singbox_domain_rules(entries: list[str], outbound: str, source: str) -> list[dict[str, Any]]:
+    outbound = _validate_outbound_name(outbound, source)
+    fields: dict[str, list[str]] = {
+        "domain_suffix": [],
+        "domain": [],
+        "domain_regex": [],
+    }
+    for entry in entries:
+        if entry.startswith("domain:"):
+            fields["domain_suffix"].append(entry[7:])
+        elif entry.startswith("full:"):
+            fields["domain"].append(entry[5:])
+        elif entry.startswith("regexp:"):
+            fields["domain_regex"].append(entry[7:])
+        else:
+            raise BuildError(f"Unsupported domain matcher in {source}: {entry}")
+    return [
+        {key: values, "action": "route", "outbound": outbound}
+        for key, values in fields.items()
+        if values
+    ]
+
+
+def _singbox_ip_rules(entries: list[str], outbound: str, source: str) -> list[dict[str, Any]]:
+    outbound = _validate_outbound_name(outbound, source)
+    try:
+        networks = [str(ipaddress.ip_network(entry, strict=False)) for entry in entries]
+    except ValueError as exc:
+        raise BuildError(f"Invalid CIDR in {source}: {exc}") from exc
+    return [{"ip_cidr": networks, "action": "route", "outbound": outbound}] if networks else []
+
 
 def _expand_includes(value: Any, repo_root: Path, *, in_array: bool = False) -> Any:
     if isinstance(value, dict):
