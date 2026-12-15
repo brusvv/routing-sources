@@ -62,5 +62,5 @@ jobs:
         run: |
           set -euxo pipefail
           .native/bin/xray run -test -c dist/native-fixtures/xray/config.json
-          cd dist/native-fixtures/mihomo && ../../../.native/bin/mihomo -t -d . -f config.yaml
-          cd dist/native-fixtures/sing-box && ../../../.native/bin/sing-box check -c config.json
+          (cd dist/native-fixtures/mihomo && ../../../.native/bin/mihomo -t -d . -f config.yaml)
+          (cd dist/native-fixtures/sing-box && ../../../.native/bin/sing-box check -c config.json)
