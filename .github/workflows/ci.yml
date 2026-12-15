@@ -14,8 +14,12 @@ jobs:
           python-version: "3.12"
       - name: Install package and test dependencies
         run: python -m pip install -e ".[dev]"
+      - name: Format and sort imports
+        run: ruff check --fix src tests
       - name: Lint
         run: ruff check src tests
+      - name: Verify formatting
+        run: ruff format --check src tests
       - name: Tests
         run: pytest
       - name: Verify template catalog
