@@ -11,9 +11,9 @@ proxy-groups:
       - ${proxy_name}
 
 rules:
-  - "@include:sources/domains/block-ads-telemetry-new.txt|mihomo-rule-REJECT"
-  - "@include:sources/domains/bittorrent-trackers-new.txt|mihomo-rule-DIRECT"
-  - "@include:sources/domains/proxy-selected-new.txt|mihomo-rule-PROXY"
-  - "@include:sources/domains/direct-local-new.txt|mihomo-rule-DIRECT"
-  - "@include:sources/ip/private-reserved.txt|mihomo-ip-DIRECT"
+  - "@include:sources/domains/block-ads-telemetry-new.txt|mihomo-rule-reject"
+  - "@include:sources/domains/bittorrent-trackers-new.txt|mihomo-rule-direct"
+  - "@include:sources/domains/proxy-selected-new.txt|mihomo-rule-proxy"
+  - "@include:sources/domains/direct-local-new.txt|mihomo-rule-direct"
+  - "@include:sources/ip/private-reserved.txt|mihomo-ip-direct"
   - MATCH,PROXY
