@@ -18,6 +18,7 @@ Repository-level validation is not a replacement for target-core validation.
 
 - Xray: validate the fully assembled config or fragment with the exact deployed Xray version and its surrounding inbounds/outbounds/balancers.
 - Mihomo: use the exact Mihomo binary/config schema version.
+- sing-box: use the exact sing-box version; action-based route rules must match the installed schema.
 - sing-box: use the exact sing-box version and `check` command.
 - Stash / Clash / app-specific dialects: validate with their own documented schema/runtime or a pinned fixture.
 - Validate first-match rule order and route representative domains/IPs against the final assembled configuration.
