@@ -21,7 +21,7 @@ from .rules import (
     parse_ip_source,
 )
 
-_INCLUDE = re.compile(r"^@include:([A-Za-z0-9_./-]+)(?:\|([a-z0-9_-]+))?$")
+_INCLUDE = re.compile(r"^@include:([A-Za-z0-9_./-]+)(?:\|([a-z0-9_-]+)(?::([A-Za-z0-9_]+))?)?$")
 _VARIABLE = re.compile(r"^\$\{([a-z0-9._-]+)\}$")
 
 
@@ -382,7 +382,7 @@ def _expand_includes(
                 raise BuildError(
                     "Source includes must be complete string items inside arrays"
                 )
-            return _read_include(repo_root, match.group(1), match.group(2))
+            return _read_include(repo_root, match.group(1), match.group(2), match.group(3), variables)
         if value.startswith("@include:"):
             raise BuildError(f"Malformed source include marker: {value!r}")
     return value
