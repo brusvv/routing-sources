@@ -8,7 +8,7 @@ Reusable routing sources and deterministic rule-template builds for multiple cli
 - `sources/ip/`: CIDR ranges, one per line.
 - `templates/<target>/`: versioned target-specific templates and manifests.
 - `src/routing_sources/`: offline template catalog and build CLI.
-- `docs/`: source provenance, validation, template-engine contract and [client/target compatibility matrix](docs/client-target-matrix.md). The [Remnawave deeplink registry and integration notes](docs/deeplinks.md) document app-import URI schemes separately from core response formats.
+- `docs/`: source provenance, validation, template-engine contract and [client/target compatibility matrix](docs/client-target-matrix.md). [Deeplink research](docs/deeplinks.md) and [Remnawave-native template integration](integrations/remnawave/remnawave-integration.md) document subscription-page and panel integration separately from core config compilation.
 - `tests/`: isolated build and security tests.
 
 ## Quick start
@@ -33,6 +33,10 @@ routing-sources build-profile sing-box-foreign-single --var proxy_name=proxy -o 
 routing-sources build-profile sing-box-foreign-single-inline --var proxy_name=EXISTING_PROXY -o dist/bundles/sing-box-inline
 routing-sources build-profile stash-foreign-single --var proxy_name=EXISTING_PROXY -o dist/bundles/stash
 routing-sources build-profile stash-foreign-single-inline --var proxy_name=EXISTING_PROXY -o dist/bundles/stash-inline
+routing-sources build-profile mihomo-remnawave-foreign-single -o dist/remnawave/mihomo
+routing-sources build-profile stash-remnawave-foreign-single --var proxy_group="→ Remnawave" -o dist/remnawave/stash
+routing-sources build-profile sing-box-remnawave-foreign-single --var proxy_name="→ Remnawave" -o dist/remnawave/sing-box
+routing-sources build-profile xray-remnawave-foreign-single -o dist/remnawave/xray
 pytest
 ```
 
