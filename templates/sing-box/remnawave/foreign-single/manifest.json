@@ -1,0 +1,24 @@
+{
+  "id": "sing-box-remnawave-foreign-single",
+  "version": 1,
+  "name": "sing-box Remnawave Foreign Single",
+  "description": "Remnawave-native SINGBOX subscription template. Uses the panel's selector outbound placeholder and compiles source rules inline.",
+  "target": "sing-box",
+  "output_type": "json",
+  "template": "templates/sing-box/remnawave/foreign-single/config.template.json",
+  "output": "dist/remnawave/sing-box/config.json",
+  "variables": [
+    {
+      "name": "proxy_name",
+      "type": "string",
+      "required": false,
+      "default": "→ Remnawave",
+      "description": "Tag of the Remnawave selector outbound; it must match the selector that Remnawave fills."
+    }
+  ],
+  "required_paths": [
+    "route.rules",
+    "route.final",
+    "outbounds"
+  ]
+}
