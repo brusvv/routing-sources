@@ -1,0 +1,21 @@
+{
+  "id": "sing-box-foreign-single-inline",
+  "version": 1,
+  "name": "sing-box Foreign Single Inline",
+  "target": "sing-box",
+  "feature_preset": "inline-route-rules",
+  "delivery_mode": "single-document",
+  "remnawave_response_types": [
+    "SINGBOX"
+  ],
+  "client_agents": [],
+  "artifacts": [
+    {
+      "template_id": "sing-box-foreign-single-inline",
+      "path": "config.json",
+      "variables": [
+        "proxy_name"
+      ]
+    }
+  ]
+}
