@@ -89,6 +89,29 @@ Clash Verge Rev uses the Mihomo core. Modern Clash-branded apps that consume Mih
 
 The deep link only opens the app’s import flow. The app then fetches the ordinary HTTPS subscription URL; Remnawave still selects the response format using the request’s client identity / Response Rules. A deep link does not package sidecar files and does not change **delivery_mode**.
 
+## What Remnawave sends after import
+
+The URI scheme does not select the body format. The app opens the ordinary HTTPS subscription URL, then the current default Response Rules select a response type by their ordered User-Agent conditions:
+
+| Default rule order | User-Agent condition | Response type | Deeplink clients affected |
+| --- | --- | --- | --- |
+| 1 | Browser `Accept: text/html` | `BROWSER` | Browser page, not an app import |
+| 2 | Mihomo/Clash-family regex (`flclash`, `mihomo`, `prizrak-box`, `clash-verge`, etc.) | `MIHOMO` | Clash Verge Rev, FlClashX, Prizrak-Box |
+| 3 | `^stash` | `STASH` | Stash |
+| 4 | `^sfa|sfi|sfm|sft|karing|singbox` | `SINGBOX` | SFA, Karing |
+| 5 | `^clash` | `CLASH` | Only legacy Clash-core clients not already captured by rule 2 |
+| 6 | Catch-all | `XRAY_BASE64` | Happ and v2rayNG under the current default rules, unless an earlier custom rule matches |
+
+The order matters: a modern Clash Verge Rev User-Agent matches the Mihomo rule before the broad legacy `^clash` rule. The fact that its deep-link scheme is `clash://` does not mean it should receive response type `CLASH`.
+
+Two caveats for this repository:
+
+- Happ and v2rayNG currently fall through to `XRAY_BASE64` in the upstream default Response Rules; this repository's Xray target generates `XRAY_JSON` fragments, not Base64 share-link output. To use the Xray JSON artifacts, the operator must deliberately configure a compatible earlier response rule and verify the resulting payload in the actual client.
+- Response-rule behavior can be customized in Remnawave. The table describes the upstream default snapshot, not an immutable requirement. The deeplink registry records the observed default rule per client and the source snapshot used for review.
+
+Source: [Remnawave default response rules](https://github.com/remnawave/templates/blob/main/remnawave-default/response-rules/srr-default-config.json).
+
+
 ## Safety and UX
 
 - Treat the subscription URL as a bearer credential. A deep link contains it; never log it, commit a rendered link, paste it into public issue text or expose it in analytics.
