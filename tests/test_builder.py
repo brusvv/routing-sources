@@ -168,8 +168,14 @@ def test_mihomo_yaml_template_builds_native_yaml():
     assert result["mode"] == "rule"
     assert result["rules"][-1] == "MATCH,PROXY"
     assert result["proxy-groups"][0]["proxies"] == ["MY_EXISTING_PROXY"]
-    assert any(rule.startswith("DOMAIN-SUFFIX,") and rule.endswith(",REJECT") for rule in result["rules"])
-    assert any(rule.startswith("IP-CIDR6,") and rule.endswith(",DIRECT") for rule in result["rules"])
+    assert "RULE-SET,ads,REJECT" in result["rules"]
+    assert "RULE-SET,proxy-selected,PROXY" in result["rules"]
+    assert result["rule-providers"]["ads"] == {
+        "type": "file",
+        "behavior": "classical",
+        "format": "yaml",
+        "path": "./rules/ads.yaml",
+    }
 
 
 def test_mihomo_ipv6_cidr_transform_is_native():
@@ -182,9 +188,12 @@ def test_sing_box_route_template_uses_native_actions():
     result = build_template(ROOT, manifest, {"proxy_name": "proxy"})
     rules = result["route"]["rules"]
     assert result["route"]["final"] == "proxy"
-    assert any(rule.get("action") == "reject" and "domain_suffix" in rule for rule in rules)
-    assert any(rule.get("action") == "route" and rule.get("outbound") == "direct" and "ip_cidr" in rule for rule in rules)
-    assert all(not isinstance(rule, str) for rule in rules)
+    assert [item["tag"] for item in result["route"]["rule_set"]] == [
+        "ads", "bittorrent-trackers", "proxy-selected", "direct-local", "private-reserved"
+    ]
+    assert rules[1] == {"rule_set": ["ads"], "action": "reject"}
+    assert rules[3] == {"rule_set": ["proxy-selected"], "action": "route", "outbound": "proxy"}
+    assert all("rule_set" in rule for rule in rules[1:])
 
 
 def test_sing_box_rejects_invalid_outbound_names():
@@ -192,3 +201,27 @@ def test_sing_box_rejects_invalid_outbound_names():
 
     with pytest.raises(BuildError, match="Invalid outbound name"):
         _singbox_domain_rules(["domain:example.org"], "../escape", "fixture")
+
+
+def test_mihomo_provider_payloads_are_classical_rules():
+    ads = build_template(ROOT, get_manifest("mihomo-provider-ads"))
+    private = build_template(ROOT, get_manifest("mihomo-provider-private-reserved"))
+
+    assert ads["payload"]
+    assert all(rule.count(",") == 1 for rule in ads["payload"])
+    assert ads["payload"][0].startswith("DOMAIN-SUFFIX,")
+    assert private["payload"][0] == "IP-CIDR,10.0.0.0/8"
+    assert any(rule.startswith("IP-CIDR6,") for rule in private["payload"])
+
+
+def test_sing_box_source_rule_sets_are_actionless_headless_rules():
+    ads = build_template(ROOT, get_manifest("sing-box-ruleset-ads"))
+    trackers = build_template(ROOT, get_manifest("sing-box-ruleset-bittorrent-trackers"))
+    private = build_template(ROOT, get_manifest("sing-box-ruleset-private-reserved"))
+
+    assert ads["version"] == 1
+    assert "domain_suffix" in ads["rules"][0]
+    assert "action" not in ads["rules"][0]
+    assert {"domain", "domain_regex"} <= set(trackers["rules"][0])
+    assert "ip_cidr" in private["rules"][0]
+    assert "action" not in private["rules"][0]
