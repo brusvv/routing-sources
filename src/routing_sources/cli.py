@@ -28,6 +28,23 @@ def make_parser() -> argparse.ArgumentParser:
     commands.add_parser("list", help="List available versioned templates")
     commands.add_parser("profiles", help="List available multi-artifact build profiles")
 
+    deeplinks = commands.add_parser(
+        "deeplinks", help="List documented client subscription import links"
+    )
+    deeplinks.add_argument("--platform", help="Filter by platform (for example: android)")
+    deeplinks.add_argument(
+        "--status",
+        choices=[
+            "ready",
+            "ready-for-standard-remnawave-url",
+            "requires-encoded-placeholder",
+        ],
+        help="Filter by current Remnawave TemplateEngine compatibility",
+    )
+    deeplinks.add_argument(
+        "--json", action="store_true", help="Print matching registry records as JSON"
+    )
+
     build = commands.add_parser("build", help="Build one template in its declared output format")
     build.add_argument("template_id")
     build.add_argument("-o", "--output", help="Output file (default: stdout)")
@@ -114,6 +131,37 @@ def main(argv: Sequence[str] | None = None) -> int:
                 )
                 if profile.client_agents:
                     print(f"  clients: {', '.join(profile.client_agents)}")
+            return 0
+
+        if args.command == "deeplinks":
+            registry_path = root / "integrations" / "remnawave" / "deeplink-registry.json"
+            registry = json.loads(registry_path.read_text(encoding="utf-8"))
+            if registry.get("schema_version") != 1:
+                raise ValueError(
+                    f"Unsupported deeplink registry schema: {registry.get('schema_version')!r}"
+                )
+            clients = [
+                client
+                for client in registry.get("clients", [])
+                if (args.platform is None or args.platform in client.get("platforms", []))
+                and (args.status is None or args.status == client.get("template_engine_status"))
+            ]
+            if args.json:
+                print(json.dumps(clients, indent=2, ensure_ascii=False))
+                return 0
+
+            print(
+                f"{'ID':24} {'PLATFORMS':32} {'RESPONSE':12} "
+                f"{'TEMPLATE STATUS':36} DEEPLINK"
+            )
+            for client in clients:
+                platforms = ",".join(client.get("platforms", []))
+                response_type = client.get("response_type") or "-"
+                print(
+                    f"{client['id']:24} {platforms:32} {response_type:12} "
+                    f"{client['template_engine_status']:36} "
+                    f"{client['deeplink_template']}"
+                )
             return 0
 
         variables = _parse_variables(args)
