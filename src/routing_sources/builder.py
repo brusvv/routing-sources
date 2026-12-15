@@ -23,6 +23,11 @@ from .rules import (
 
 _INCLUDE = re.compile(r"^@include:([A-Za-z0-9_./-]+)(?:\|([a-z0-9_-]+)(?::([A-Za-z0-9_]+))?)?$")
 _VARIABLE = re.compile(r"^\$\{([a-z0-9._-]+)\}$")
+_REMNAWAVE_INSERTION_SENTINEL = "__ROUTING_SOURCES_REMNAWAVE_INSERTION_POINT__"
+_REMNAWAVE_INSERTION_MARKER = re.compile(
+    r"^(?P<key>\s*[A-Za-z0-9_-]+:\s*)#\s*LEAVE THIS LINE!\s*$",
+    re.MULTILINE,
+)
 
 
 def _safe_repo_path(repo_root: Path, relative: str) -> Path:
@@ -118,6 +123,23 @@ def _read_include(
         ]
     if transform.startswith("stash-ip-"):
         policy = _stash_policy(transform.removeprefix("stash-ip-"), transform)
+        return [
+            _stash_ip_route_rule(rule, policy)
+            for rule in parse_ip_source(raw_text, relative)
+        ]
+    if transform in {"stash-rule-var", "stash-ip-var"}:
+        if not transform_argument or variables is None or transform_argument not in variables:
+            raise BuildError(
+                f"Missing template variable for Stash source transform: {transform_argument!r}"
+            )
+        policy = _validate_policy_name(
+            variables[transform_argument], f"Stash source transform {transform}"
+        )
+        if transform == "stash-rule-var":
+            return [
+                _stash_domain_route_rule(rule, policy)
+                for rule in parse_domain_source(raw_text, relative)
+            ]
         return [
             _stash_ip_route_rule(rule, policy)
             for rule in parse_ip_source(raw_text, relative)
@@ -220,6 +242,17 @@ def _stash_classical_ip_rule(rule: SourceRule) -> str:
     return f"{rule_type},{rule.as_cidr()}"
 
 
+def _validate_policy_name(value: Any, source: str) -> str:
+    if (
+        not isinstance(value, str)
+        or not value
+        or len(value) > 128
+        or any(ord(char) < 32 or char in ",\\r\\n" for char in value)
+    ):
+        raise BuildError(f"Invalid policy/outbound name in {source}: {value!r}")
+    return value
+
+
 def _stash_policy(value: str, transform: str) -> str:
     policies = {
         "direct": "DIRECT",
@@ -303,9 +336,10 @@ def _mihomo_ip_rule(entry: str, policy: str, source: str) -> str:
 
 
 def _validate_outbound_name(outbound: str, source: str) -> str:
-    if not re.fullmatch(r"[A-Za-z0-9_.-]{1,64}", outbound):
-        raise BuildError(f"Invalid outbound name in source transform {source}: {outbound!r}")
-    return outbound
+    # sing-box tags are opaque strings. Remnawave's default tag "→ Remnawave"
+    # contains both a space and non-ASCII characters, so an ASCII token regex
+    # would reject a legitimate dynamically injected outbound.
+    return _validate_policy_name(outbound, f"sing-box source transform {source}")
 
 
 def _singbox_headless_domain_rule(rules: list[SourceRule]) -> dict[str, list[str]]:
@@ -461,6 +495,13 @@ def build_template(
     try:
         raw_template = template_path.read_text(encoding="utf-8")
         if manifest.output_type == "yaml":
+            # PyYAML drops comments. Promote Remnawave's documented empty
+            # insertion-point comments to an explicit scalar so that the
+            # serializer can restore the exact marker after rendering.
+            raw_template = _REMNAWAVE_INSERTION_MARKER.sub(
+                lambda match: f"{match.group('key')}{_REMNAWAVE_INSERTION_SENTINEL}",
+                raw_template,
+            )
             document = yaml.safe_load(raw_template)
         else:
             document = json.loads(raw_template)
@@ -472,6 +513,16 @@ def build_template(
     document = _expand_variables(document, variables)
     validate_output(document, manifest)
     return document
+
+
+def serialize_document(document: Any, output_type: str) -> str:
+    if output_type == "yaml":
+        rendered = yaml.safe_dump(document, allow_unicode=True, sort_keys=False)
+        return rendered.replace(
+            f": {_REMNAWAVE_INSERTION_SENTINEL}",
+            ": # LEAVE THIS LINE!",
+        )
+    return json.dumps(document, indent=2, ensure_ascii=False) + "\\n"
 
 
 def validate_output(document: Any, manifest: TemplateManifest) -> None:
