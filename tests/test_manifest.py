@@ -4,7 +4,10 @@ from pathlib import Path
 import pytest
 
 from routing_sources.errors import ManifestError
-from routing_sources.manifest import discover_manifests, load_manifest
+from routing_sources.manifest import (
+    discover_manifests,
+    load_manifest,
+)
 
 
 def write_manifest(path: Path, **overrides):
