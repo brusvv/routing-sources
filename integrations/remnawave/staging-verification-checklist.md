@@ -29,6 +29,8 @@ In the Remnawave Templates section, create one template for each supported respo
 
 - [ ] Verify the Panel saves each template under the intended core, not just under a similarly named client.
 - [ ] Re-open each template after saving and confirm the special insertion points have not been removed.
+- [ ] Verify the saved template name is an exact, case-sensitive match for the name in the integration table. The backend falls back to `Default` for that response type if the requested name does not exist.
+- [ ] Verify each template is saved under the correct core type; names are looked up together with template type.
 - [ ] Do not replace the Mihomo/Stash marker lines with empty arrays.
 - [ ] Do not replace the sing-box selector `outbounds: null` with an empty list.
 - [ ] Do not remove the Xray `remnawave.addVirtualHostAsOutbound` directive before the Panel processes the template.
@@ -43,6 +45,7 @@ Use `response-rules.fragment.json` as a fragment, not as the complete Response R
 - [ ] Keep the system `XRAY_BASE64` fallback.
 - [ ] Verify the `subscriptionTemplate` names exactly match the uploaded template names.
 - [ ] Do not add a generic `XRAY_JSON` rule without first capturing and verifying the User-Agent of the intended Xray JSON client.
+- [ ] If an Xray JSON host has its own per-host template override, set `responseModifications.ignoreHostXrayJsonTemplate: true` on the custom XRAY_JSON rule to force the Routing Sources template.
 - [ ] Save the complete ordered Response Rules configuration and re-open it to confirm rule order.
 
 The sample fragment intentionally includes no catch-all rule and does not replace Browser, legacy Clash or Base64 fallback behavior.
