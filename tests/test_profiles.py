@@ -613,6 +613,19 @@ def test_remnawave_template_catalog_matches_profiles_manifests_and_response_rule
     assert lookup["fallback"] == (
         "Default template for the selected response type when the requested template name is not found"
     )
+    upstream = catalog["upstream_contract_snapshot"]
+    assert upstream["verified_at"] == "2026-12-15"
+    assert set(upstream["github_revisions"]) == {
+        "remnawave/backend", "remnawave/templates"
+    }
+    assert all(
+        re.fullmatch(r"[0-9a-f]{40}", sha)
+        for sha in upstream["github_revisions"].values()
+    )
+    assert any(
+        item.endswith("xray-json.generator.service.ts")
+        for item in upstream["verified_files"]
+    )
 
 
 
