@@ -1,0 +1,181 @@
+"""Multi-artifact build profiles for complete client routing bundles."""
+
+from __future__ import annotations
+
+import json
+import re
+from dataclasses import dataclass
+from pathlib import PurePosixPath
+from typing import Any
+
+from .builder import build_template
+from .errors import BuildError, ManifestError
+from .manifest import TemplateManifest
+
+_PROFILE_ID = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
+
+
+@dataclass(frozen=True, slots=True)
+class ProfileArtifact:
+    template_id: str
+    path: str
+    variables: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class BuildProfile:
+    id: str
+    version: int
+    name: str
+    target: str
+    artifacts: tuple[ProfileArtifact, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class BuiltArtifact:
+    path: str
+    content: str
+
+
+def _validate_artifact_path(value: Any, profile_id: str) -> str:
+    if not isinstance(value, str) or not value:
+        raise ManifestError(f"Profile {profile_id}: artifact path must be a non-empty string")
+    path = PurePosixPath(value)
+    if path.is_absolute() or any(part in {"", ".", ".."} for part in path.parts):
+        raise ManifestError(f"Profile {profile_id}: unsafe artifact path: {value!r}")
+    if "\\" in value or ":" in value:
+        raise ManifestError(f"Profile {profile_id}: unsafe artifact path: {value!r}")
+    return path.as_posix()
+
+
+def load_profile(path, manifests: dict[str, TemplateManifest]) -> BuildProfile:
+    """Load a profile and validate all references against the template catalog."""
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ManifestError(f"Cannot read profile {path}: {exc}") from exc
+    if not isinstance(raw, dict):
+        raise ManifestError(f"Profile must be an object: {path}")
+
+    profile_id = raw.get("id")
+    if not isinstance(profile_id, str) or not _PROFILE_ID.fullmatch(profile_id):
+        raise ManifestError(f"Invalid profile id in {path}")
+    version = raw.get("version")
+    if not isinstance(version, int) or isinstance(version, bool) or version < 1:
+        raise ManifestError(f"Profile {profile_id}: version must be a positive integer")
+    for field in ("name", "target"):
+        if not isinstance(raw.get(field), str) or not raw[field]:
+            raise ManifestError(f"Profile {profile_id}: {field} must be a non-empty string")
+
+    raw_artifacts = raw.get("artifacts")
+    if not isinstance(raw_artifacts, list) or not raw_artifacts:
+        raise ManifestError(f"Profile {profile_id}: artifacts must be a non-empty list")
+
+    artifacts: list[ProfileArtifact] = []
+    seen_paths: set[str] = set()
+    seen_templates: set[str] = set()
+    for item in raw_artifacts:
+        if not isinstance(item, dict):
+            raise ManifestError(f"Profile {profile_id}: artifact entries must be objects")
+        template_id = item.get("template_id")
+        if not isinstance(template_id, str) or template_id not in manifests:
+            raise ManifestError(
+                f"Profile {profile_id}: unknown template_id {template_id!r}"
+            )
+        manifest = manifests[template_id]
+        if manifest.target != raw["target"]:
+            raise ManifestError(
+                f"Profile {profile_id}: template {template_id} targets {manifest.target}, "
+                f"expected {raw['target']}"
+            )
+        artifact_path = _validate_artifact_path(item.get("path"), profile_id)
+        if artifact_path in seen_paths:
+            raise ManifestError(
+                f"Profile {profile_id}: duplicate artifact path {artifact_path!r}"
+            )
+        if template_id in seen_templates:
+            raise ManifestError(
+                f"Profile {profile_id}: duplicate template reference {template_id!r}"
+            )
+        variable_names = item.get("variables", [])
+        if not isinstance(variable_names, list) or not all(
+            isinstance(name, str) and name for name in variable_names
+        ):
+            raise ManifestError(
+                f"Profile {profile_id}: variables for {template_id} must be a list of names"
+            )
+        declared = {variable.name for variable in manifest.variables}
+        unknown = sorted(set(variable_names) - declared)
+        if unknown:
+            raise ManifestError(
+                f"Profile {profile_id}: undeclared variable(s) for {template_id}: "
+                f"{', '.join(unknown)}"
+            )
+        artifacts.append(
+            ProfileArtifact(
+                template_id=template_id,
+                path=artifact_path,
+                variables=tuple(variable_names),
+            )
+        )
+        seen_paths.add(artifact_path)
+        seen_templates.add(template_id)
+
+    return BuildProfile(
+        id=profile_id,
+        version=version,
+        name=raw["name"],
+        target=raw["target"],
+        artifacts=tuple(artifacts),
+    )
+
+
+def discover_profiles(
+    root, manifests: dict[str, TemplateManifest]
+) -> list[tuple[Any, BuildProfile]]:
+    """Load profiles in deterministic path order and reject duplicate IDs."""
+    result: list[tuple[Any, BuildProfile]] = []
+    seen: set[str] = set()
+    for path in sorted(root.glob("**/*.json")):
+        profile = load_profile(path, manifests)
+        if profile.id in seen:
+            raise ManifestError(f"Duplicate profile id: {profile.id}")
+        seen.add(profile.id)
+        result.append((path, profile))
+    return result
+
+
+def build_profile(
+    profile: BuildProfile,
+    manifests: dict[str, TemplateManifest],
+    repo_root,
+    supplied_variables: dict[str, Any] | None = None,
+) -> list[BuiltArtifact]:
+    """Build every profile artifact before returning any filesystem writes."""
+    supplied = supplied_variables or {}
+    allowed = {
+        name for artifact in profile.artifacts for name in artifact.variables
+    }
+    unknown = sorted(set(supplied) - allowed)
+    if unknown:
+        raise BuildError(f"Unknown profile variable(s): {', '.join(unknown)}")
+
+    built: list[BuiltArtifact] = []
+    for artifact in profile.artifacts:
+        manifest = manifests[artifact.template_id]
+        variables = {
+            name: supplied[name]
+            for name in artifact.variables
+            if name in supplied
+        }
+        document = build_template(repo_root, manifest, variables)
+        import yaml
+
+        if manifest.output_type == "yaml":
+            rendered = yaml.safe_dump(
+                document, allow_unicode=True, sort_keys=False
+            )
+        else:
+            rendered = json.dumps(document, indent=2, ensure_ascii=False) + "\n"
+        built.append(BuiltArtifact(path=artifact.path, content=rendered))
+    return built
