@@ -48,3 +48,9 @@ def test_rejects_duplicate_template_ids(tmp_path: Path):
     write_manifest(tmp_path / "b" / "manifest.json")
     with pytest.raises(ManifestError, match="Duplicate template id"):
         discover_manifests(tmp_path)
+
+
+def test_accepts_yaml_output_type(tmp_path: Path):
+    path = tmp_path / "manifest.json"
+    write_manifest(path, output_type="yaml")
+    assert load_manifest(path).output_type == "yaml"
