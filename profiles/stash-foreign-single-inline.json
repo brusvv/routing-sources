@@ -3,7 +3,7 @@
   "version": 1,
   "name": "Stash Foreign Single Inline",
   "target": "stash",
-  "feature_preset": "inline-rule-providers",
+  "feature_preset": "inline-rules",
   "delivery_mode": "single-document",
   "remnawave_response_types": [
     "STASH"
