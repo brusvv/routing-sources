@@ -19,5 +19,9 @@
       "template_id": "xray-foreign-single-dns",
       "path": "dns/config.json"
     }
-  ]
+  ],
+  "remnawave_response_types": [
+    "XRAY_JSON"
+  ],
+  "client_agents": []
 }
