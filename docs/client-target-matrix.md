@@ -1,52 +1,62 @@
 # Client and target compatibility matrix
 
-This repository compiles **configuration dialects**, not individual GUI applications or Remnawave response-type labels. Several client applications and several response types can use the same target dialect. Do not fork a backend solely to add another application name.
+This repository compiles **configuration dialects**, not individual GUI applications or Remnawave response-type labels. Application names are free-form metadata; the native target determines the serializer.
 
-The Remnawave UI exposes `MIHOMO` and `CLASH` as separate subscription/response types. This does **not** create two independent configuration engines in this repository: both are mapped to the single native `mihomo` target. Different applications may be routed to different Remnawave response types by User-Agent rules, while the generated routing dialect stays Mihomo-compatible.
+The important distinction is that many apps branded as “Clash” use the Mihomo core and should receive the Remnawave `MIHOMO` response type. Remnawave's default Response Rules match known Mihomo/Clash-family User-Agents to `MIHOMO`; its separate `CLASH` response type is the legacy Clash-core format. This project does not implement that legacy format and does not create a second Clash renderer. The exact User-Agent rules remain in Remnawave, not here.
 
 | Remnawave response type | Target dialect in this repository | Status | Notes |
 | --- | --- | --- | --- |
-| `XRAY_JSON` | `xray` | Implemented | Xray JSON routing/settings/DNS artifacts; profile: `xray-foreign-single`. |
-| `MIHOMO` | `mihomo` | Implemented | Native Mihomo YAML; classical local rule providers; profile: `mihomo-foreign-single`. |
-| `CLASH` | `mihomo` | Shared backend | Uses the same Mihomo renderer and either the `local-rule-providers` or `inline-rules` packaging preset; no separate `clash` backend or target. |
-| `SINGBOX` | `sing-box` | Implemented | Current sing-box JSON route actions and local source rule-sets; profile: `sing-box-foreign-single`. |
-| `STASH` | `stash` | Implemented | Native Stash YAML with local classical rule providers; profile: `stash-foreign-single`. |
+| `XRAY_JSON` | `xray` | Implemented | Xray JSON routing/settings/DNS fragments; `multi-component` profile `xray-foreign-single`. |
+| `MIHOMO` | `mihomo` | Implemented | Current Mihomo YAML; self-contained `inline-rule-providers` profile `mihomo-foreign-single-inline`. |
+| `CLASH` | n/a | Out of scope | Legacy Clash-core response format. Modern Clash-branded apps using Mihomo should be routed to `MIHOMO` by Remnawave Response Rules. |
+| `SINGBOX` | `sing-box` | Implemented | Current sing-box JSON; self-contained `inline-route-rules` profile `sing-box-foreign-single-inline`. |
+| `STASH` | `stash` | Implemented | Stash YAML; self-contained `inline-rule-providers` profile `stash-foreign-single-inline`. |
 | `XRAY_BASE64` | n/a | Out of scope | Subscription transport containing share links, not a standalone routing configuration template. |
+| `SINGBOX_LEGACY` | n/a | Out of scope | No legacy sing-box response mode is planned. |
 
 ## Three separate concepts
 
 - **Target dialect:** the native configuration schema and serializer. `mihomo` is one target.
-- **Remnawave response type:** a subscription response label such as `MIHOMO` or `CLASH`. A profile may declare more than one response type. This project supports the current `SINGBOX` response type only.
-- **Client agent:** an application name or operator-defined client alias. A profile may list arbitrary names in `client_agents`; the project does not hardcode a fixed application catalogue.
+- **Remnawave response type:** the subscription format selected by the panel. This project supports `XRAY_JSON`, `MIHOMO`, `SINGBOX` and `STASH`; it intentionally excludes legacy `CLASH` and `SINGBOX_LEGACY`.
+- **Client agent:** an application name or operator-defined client alias. A profile may list arbitrary names in `client_agents`; the project does not hardcode a fixed application catalogue or generate User-Agent regexes.
 
-Remnawave's default response rules show why these concepts should not be conflated: User-Agent conditions can route named Clash-family applications through the `MIHOMO` response type while a broader Clash condition can select `CLASH`. That is a response-selection decision, not a reason to maintain another rule compiler.
+Remnawave's response rules are evaluated in order and stop at the first matching rule. The upstream default rules distinguish modern Mihomo-based clients from legacy Clash-core clients. A client name containing “Clash” is not enough to determine the wire format: use the actual core/response type selected by the panel.
 
-The exact User-Agent matching regex and rule order remain in Remnawave Response Rules. `client_agents` is descriptive metadata for humans and downstream tooling; it does not generate or modify those regexes.
+## Profile delivery modes
 
-## Mihomo packaging presets
+| Delivery mode | Meaning | Remnawave subscription suitability |
+| --- | --- | --- |
+| `single-document` | Exactly one complete config document; all required routing data is inline. | Suitable as a single response body, subject to template variable/placeholder integration. |
+| `sidecar-bundle` | A config plus local rule/provider files. | Not directly deliverable as one subscription response. Requires the consumer to install sidecars, or a separately hosted remote-provider design. |
+| `multi-component` | Several config fragments that a downstream integrator must merge. | Not a complete subscription body until assembled. |
 
-Both presets use the same native Mihomo target and can serve the Remnawave `MIHOMO` and `CLASH` response types. They differ in packaging, not routing semantics.
+## Packaging presets
 
-| Preset | Output | Client requirement | Profile |
-| --- | --- | --- | --- |
-| `local-rule-providers` | `config.yaml` plus five local YAML provider files | Client must be able to read sidecar provider files at the configured paths. | `mihomo-foreign-single` |
-| `inline-rules` | One self-contained `config.yaml` | Client only needs to consume one Mihomo YAML document. | `mihomo-foreign-single-inline` |
+| Target | Preset | Output | Client/core requirement | Profile |
+| --- | --- | --- | --- | --- |
+| Mihomo | `local-rule-providers` | Config plus five local YAML provider files. | Consumer must materialize the files under Mihomo's home directory. | `mihomo-foreign-single` |
+| Mihomo | `inline-rule-providers` | One YAML document with five `type: inline` classical providers. | Supports single-document delivery; Mihomo must support inline rule providers. | `mihomo-foreign-single-inline` |
+| sing-box | `local-source-rule-sets` | Config plus five local source-format JSON rule sets. | Consumer must install all rule-set files at the configured paths. | `sing-box-foreign-single` |
+| sing-box | `inline-route-rules` | One JSON document with native action-based rules. | Current sing-box route-rule schema. | `sing-box-foreign-single-inline` |
+| Stash | `local-rule-providers` | Config plus five local classical YAML provider files. | Consumer must install files inside Stash's managed resource directory. | `stash-foreign-single` |
+| Stash | `inline-rule-providers` | One YAML document with five `type: inline` classical providers. | Stash inline rule sets require iOS/tvOS 3.6+ or macOS 4.3+. | `stash-foreign-single-inline` |
 
-Do not assign a client to the provider preset solely because it uses the Mihomo core. Confirm whether that app/version preserves the provider file bundle and resolves local paths. For subscription flows that deliver only one document, use the inline preset unless the consumer explicitly materializes provider files.
-
-Both profiles use the same source lists. CI evaluates the same domains and IPs against both outputs and compares first-match decisions, then validates both YAML documents with the pinned Mihomo binary.
+For normal Remnawave subscription responses, prefer the `single-document` profiles. Sidecar bundles are retained for manual filesystem deployments and for consumers that explicitly materialize provider files. A multi-file build profile does not mean Remnawave will attach those files to a subscription response.
 
 ## Compatibility policy
 
 1. One target ID maps to one native schema and one serializer.
-2. Multiple response types and client names may map to the same target.
-3. Differences between Mihomo-capable applications should be represented as profile options or feature presets, not by cloning the Mihomo backend.
+2. Do not fork a backend because client application names differ.
+3. Choose a packaging preset based on actual delivery capabilities, not only on the name of the app.
 4. A target transform must reject unsupported matchers rather than silently dropping them or approximating them with broader rules.
-5. Native validation must use a pinned version of the actual core. A successful repository build only proves that the project rendered its own declared format.
+5. Only add an app/version capability record after that specific build has been tested. Until then, keep `client_agents` descriptive and operator-defined.
+6. Native validation must use a pinned version of the actual core. A successful repository build only proves that the project rendered its own declared format.
 
 ## Upstream references
 
 - [Remnawave subscription templates](https://docs.rw/learn-en/templates/)
-- [Remnawave template catalog](https://github.com/remnawave/templates/blob/main/subscription-templates-list.json)
+- [Remnawave Response Rules](https://docs.rw/learn-en/routing-rules/)
 - [Remnawave default response rules](https://github.com/remnawave/templates/blob/main/remnawave-default/response-rules/srr-default-config.json)
-- [Remnawave response-rule response types](https://github.com/remnawave/panel/blob/main/docs/learn-en/routing-rules.md)
+- [Mihomo rule providers](https://wiki.metacubex.one/en/config/rule-providers/)
+- [sing-box route rules](https://sing-box.sagernet.org/configuration/route/rule/)
+- [Stash rule sets](https://stash.wiki/en/rules/rule-set)
