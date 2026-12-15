@@ -1,0 +1,19 @@
+{
+  "id": "xray-foreign-single",
+  "version": 1,
+  "name": "Xray Foreign Single Routing",
+  "description": "Ordered domain/IP routing rules using the repository source lists.",
+  "target": "xray",
+  "output_type": "json",
+  "template": "templates/xray/routing.rules.template.json",
+  "output": "dist/xray/foreign-single/routing.rules.json",
+  "variables": [
+    {
+      "name": "balancer_tag",
+      "type": "string",
+      "required": true,
+      "description": "Existing Xray balancer tag referenced by proxy rules."
+    }
+  ],
+  "required_tags": ["direct", "block", "dns-out", "dns-local", "dns-remote", "dns-core"]
+}
