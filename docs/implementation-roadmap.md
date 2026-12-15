@@ -29,6 +29,7 @@ Last updated: 2026-12-15
 - [x] Evidence-based Remnawave app deeplink registry for Happ, Stash, Clash Verge Rev, Karing, SFA, FlClashX, Prizrak-Box and v2rayNG.
 - [x] Distinguished URI schemes from Remnawave response types (for example `clash://` imports a Mihomo profile and does not imply legacy `CLASH`).
 - [x] Documented the current Remnawave subscription-page formatter and its lack of percent-encoded placeholders; recorded the upstream type-package + frontend change proposal.
+- [x] Added `routing-sources deeplinks` with platform/status filtering and JSON output; templates remain placeholders and never contain user subscription secrets.
 
 
 ## Known validation limits
