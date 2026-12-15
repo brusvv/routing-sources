@@ -1,0 +1,15 @@
+{
+  "id": "sing-box-ruleset-ads",
+  "version": 1,
+  "name": "sing-box Advertising and telemetry Rule Set",
+  "description": "Local sing-box source-format rule-set generated from sources/domains/block-ads-telemetry-new.txt.",
+  "target": "sing-box",
+  "output_type": "json",
+  "template": "templates/sing-box/foreign-single/rule-sets/ads.template.json",
+  "output": "dist/sing-box/foreign-single/rules/ads.json",
+  "variables": [],
+  "required_paths": [
+    "version",
+    "rules"
+  ]
+}
