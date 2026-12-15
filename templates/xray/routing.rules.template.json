@@ -21,7 +21,7 @@
   },
   {
     "domain": [
-      "@include:sources/domains/block-ads-telemetry-new.txt"
+      "@include:sources/domains/block-ads-telemetry-new.txt|xray-domain"
     ],
     "outboundTag": "block",
     "type": "field"
@@ -35,7 +35,7 @@
   },
   {
     "domain": [
-      "@include:sources/domains/bittorrent-trackers-new.txt"
+      "@include:sources/domains/bittorrent-trackers-new.txt|xray-domain"
     ],
     "outboundTag": "direct",
     "type": "field"
@@ -43,20 +43,20 @@
   {
     "balancerTag": "${balancer_tag}",
     "domain": [
-      "@include:sources/domains/proxy-selected-new.txt"
+      "@include:sources/domains/proxy-selected-new.txt|xray-domain"
     ],
     "type": "field"
   },
   {
     "domain": [
-      "@include:sources/domains/direct-local-new.txt"
+      "@include:sources/domains/direct-local-new.txt|xray-domain"
     ],
     "outboundTag": "direct",
     "type": "field"
   },
   {
     "ip": [
-      "@include:sources/ip/private-reserved.txt"
+      "@include:sources/ip/private-reserved.txt|xray-ip"
     ],
     "outboundTag": "direct",
     "type": "field"
