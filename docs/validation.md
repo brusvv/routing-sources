@@ -3,13 +3,14 @@
 ## Repository-level validation
 
 1. Load and validate every template manifest.
-2. Reject duplicate template IDs and unsupported manifest/variable types.
-3. Resolve templates and source includes from the repository root only.
-4. Reject missing files, path traversal and unresolved placeholders.
-5. Preserve source line ordering and duplicates in v0.1.
-6. Validate required JSON paths and required tags declared by the manifest.
-7. Emit deterministic JSON with stable formatting.
-8. Keep build generation offline and read-only with respect to source files.
+2. Parse JSON/YAML using safe parsers and emit the manifest-declared format.
+3. Reject duplicate template IDs and unsupported manifest/variable types.
+4. Resolve templates and source includes from the repository root only.
+5. Reject missing files, path traversal and unresolved placeholders.
+6. Preserve source line ordering and duplicates in v0.1.
+7. Validate required JSON paths and required tags declared by the manifest.
+8. Emit deterministic JSON/YAML with stable formatting.
+9. Keep build generation offline and read-only with respect to source files.
 
 ## Target-native validation
 
