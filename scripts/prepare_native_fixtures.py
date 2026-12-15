@@ -165,10 +165,6 @@ def prepare_mihomo_remnawave() -> None:
         yaml.safe_dump(config, allow_unicode=True, sort_keys=False),
         encoding="utf-8",
     )
-    destination = OUTPUT / "mihomo-remnawave"
-    if destination.exists():
-        shutil.rmtree(destination)
-    shutil.copytree(bundle, destination)
 
 
 def prepare_sing_box_remnawave() -> None:
@@ -199,10 +195,6 @@ def prepare_sing_box_remnawave() -> None:
         }
     ]
     _write_json(config_path, config)
-    destination = OUTPUT / "sing-box-remnawave"
-    if destination.exists():
-        shutil.rmtree(destination)
-    shutil.copytree(bundle, destination)
 
 
 def prepare_xray_remnawave() -> None:
@@ -221,10 +213,6 @@ def prepare_xray_remnawave() -> None:
         },
     )
     _write_json(config_path, config)
-    destination = OUTPUT / "xray-remnawave"
-    if destination.exists():
-        shutil.rmtree(destination)
-    shutil.copytree(bundle, destination)
 
 
 def main() -> None:
