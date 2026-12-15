@@ -1,0 +1,14 @@
+{
+  "id": "mihomo-provider-private-reserved",
+  "version": 1,
+  "name": "Mihomo Private and reserved networks Rule Provider",
+  "description": "Local classical rule-provider payload generated from sources/ip/private-reserved.txt.",
+  "target": "mihomo",
+  "output_type": "yaml",
+  "template": "templates/mihomo/foreign-single/providers/private-reserved.template.yaml",
+  "output": "dist/mihomo/foreign-single/rules/private-reserved.yaml",
+  "variables": [],
+  "required_paths": [
+    "payload"
+  ]
+}
