@@ -598,3 +598,82 @@ def test_remnawave_template_catalog_matches_profiles_manifests_and_response_rule
     assert catalog["validation"]["ci_simulates_panel_injection"] is True
     assert catalog["validation"]["real_panel_staging_test"] is False
     assert "XRAY_JSON" not in catalog["response_rule_fragment"]["selects_templates_for"]
+
+
+
+def test_build_remnawave_command_creates_complete_transfer_package(tmp_path, capsys):
+    output_dir = tmp_path / "remnawave-package"
+    result = main([
+        "--root", str(ROOT),
+        "build-remnawave",
+        "-o", str(output_dir),
+    ])
+
+    assert result == 0
+    written = capsys.readouterr().out.splitlines()
+    expected = {
+        "mihomo/mihomo.yaml",
+        "stash/stash.yaml",
+        "sing-box/sing-box.json",
+        "xray/xray.json",
+        "response-rules.fragment.json",
+        "template-catalog.json",
+        "deeplink-registry.json",
+        "README.md",
+    }
+    assert {str(Path(path).relative_to(output_dir)) for path in written} == expected
+
+    mihomo = output_dir / "mihomo" / "mihomo.yaml"
+    mihomo_text = mihomo.read_text(encoding="utf-8")
+    assert mihomo_text.count("proxies: # LEAVE THIS LINE!") == 2
+
+    stash = output_dir / "stash" / "stash.yaml"
+    stash_text = stash.read_text(encoding="utf-8")
+    assert stash_text.count("proxies: # LEAVE THIS LINE!") == 2
+    assert "MATCH,→ Remnawave" in stash_text
+
+    sing_box = json.loads(
+        (output_dir / "sing-box" / "sing-box.json").read_text(encoding="utf-8")
+    )
+    selector = next(
+        item for item in sing_box["outbounds"] if item.get("type") == "selector"
+    )
+    assert selector["tag"] == "→ Remnawave"
+    assert selector["outbounds"] is None
+
+    xray = json.loads(
+        (output_dir / "xray" / "xray.json").read_text(encoding="utf-8")
+    )
+    assert xray["remnawave"] == {"addVirtualHostAsOutbound": True}
+
+    fragment = json.loads(
+        (output_dir / "response-rules.fragment.json").read_text(encoding="utf-8")
+    )
+    assert {rule["responseType"] for rule in fragment["rules"]} == {
+        "MIHOMO", "STASH", "SINGBOX"
+    }
+    catalog = json.loads(
+        (output_dir / "template-catalog.json").read_text(encoding="utf-8")
+    )
+    assert len(catalog["templates"]) == 4
+    registry = json.loads(
+        (output_dir / "deeplink-registry.json").read_text(encoding="utf-8")
+    )
+    assert len(registry["clients"]) >= 9
+
+
+def test_build_remnawave_command_rejects_output_directory_escape(tmp_path):
+    output_dir = tmp_path / "out"
+    output_dir.mkdir()
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (output_dir / "mihomo").symlink_to(outside, target_is_directory=True)
+
+    result = main([
+        "--root", str(ROOT),
+        "build-remnawave",
+        "-o", str(output_dir),
+    ])
+
+    assert result == 2
+    assert not list(outside.iterdir())
