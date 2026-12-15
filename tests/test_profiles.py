@@ -291,7 +291,7 @@ def test_mihomo_inline_profile_is_self_contained():
     by_path = {artifact.path: artifact.content for artifact in artifacts}
 
     assert profile.target == "mihomo"
-    assert profile.feature_preset == "inline-rules"
+    assert profile.feature_preset == "inline-rule-providers"
     assert profile.remnawave_response_types == ("MIHOMO",)
     assert len(artifacts) == 1
     assert set(by_path) == {"config.yaml"}
