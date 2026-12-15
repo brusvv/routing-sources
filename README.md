@@ -37,10 +37,21 @@ routing-sources build-profile mihomo-remnawave-foreign-single -o dist/remnawave/
 routing-sources build-profile stash-remnawave-foreign-single --var proxy_group="→ Remnawave" -o dist/remnawave/stash
 routing-sources build-profile sing-box-remnawave-foreign-single --var proxy_name="→ Remnawave" -o dist/remnawave/sing-box
 routing-sources build-profile xray-remnawave-foreign-single -o dist/remnawave/xray
+routing-sources build-remnawave -o dist/remnawave-package
 pytest
 ```
 
 Use `-o path/to/file.json` to write one rendered artifact. For a complete client bundle, use `routing-sources profiles` and `routing-sources build-profile <profile-id> -o <directory>`; the profile command renders the config fragment and all referenced local rule files together. Builds are offline and never deploy or modify a live proxy.
+
+## Remnawave subscription templates
+
+Build the four panel-native templates, their Response Rule fragment, machine-readable template catalog and deeplink registry into one transfer folder:
+
+```bash
+routing-sources build-remnawave -o dist/remnawave-package
+```
+
+See [Remnawave integration instructions](integrations/remnawave/remnawave-integration.md) before uploading the templates. The generated package does not configure a live panel or change Response Rules.
 
 ## Template engine v0.1
 
