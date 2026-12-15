@@ -11,7 +11,7 @@ from typing import Any
 from .errors import ManifestError
 
 _ID = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
-_ALLOWED_TYPES = {"json"}
+_ALLOWED_TYPES = {"json", "yaml"}
 _ALLOWED_VARIABLE_TYPES = {"string", "integer", "number", "boolean"}
 _ALLOWED_VARIABLE_SOURCES = {"value", "source", "literal"}
 
@@ -64,7 +64,7 @@ def load_manifest(path: Path) -> TemplateManifest:
 
     output_type = raw.get("output_type", "json")
     if output_type not in _ALLOWED_TYPES:
-        _fail(f"Manifest {template_id}: unsupported output_type {output_type!r} in v0.1")
+        _fail(f"Manifest {template_id}: unsupported output_type {output_type!r}")
 
     variables: list[Variable] = []
     variable_names: set[str] = set()
