@@ -1,36 +1,35 @@
 # Client and target compatibility matrix
 
-This repository compiles **configuration dialects**, not individual GUI applications. A client application is selected by Remnawave's response rules (for example, request User-Agent); several applications may consume the same target dialect. Do not fork a backend solely to add another application name.
+This repository compiles **configuration dialects**, not individual GUI applications or Remnawave response-type labels. Several client applications and several response types can use the same target dialect. Do not fork a backend solely to add another application name.
 
-The current Remnawave template catalog and response-rule schema distinguish the following template response types:
+The Remnawave UI exposes `MIHOMO` and `CLASH` as separate subscription/response types. This does **not** create two independent configuration engines in this repository: both are mapped to the single native `mihomo` target. Different applications may be routed to different Remnawave response types by User-Agent rules, while the generated routing dialect stays Mihomo-compatible.
 
 | Remnawave response type | Target dialect in this repository | Status | Notes |
 | --- | --- | --- | --- |
 | `XRAY_JSON` | `xray` | Implemented | Xray JSON routing/settings/DNS artifacts; profile: `xray-foreign-single`. |
 | `MIHOMO` | `mihomo` | Implemented | Native Mihomo YAML; classical local rule providers; profile: `mihomo-foreign-single`. |
+| `CLASH` | `mihomo` | Shared backend | Uses the same Mihomo renderer and rule-provider artifact model; no separate `clash` backend or target. |
 | `SINGBOX` | `sing-box` | Implemented | Current sing-box JSON route actions and local source rule-sets; profile: `sing-box-foreign-single`. |
-| `CLASH` | `clash-legacy` | Planned, compatibility-only | Keep separate from Mihomo. Original Clash is discontinued; do not assume Mihomo-only fields or rule-provider formats. |
 | `STASH` | `stash` | Implemented | Native Stash YAML with local classical rule providers; profile: `stash-foreign-single`. |
-| `SINGBOX_LEGACY` | `sing-box-legacy` | Planned | Separate legacy sing-box schema; do not alias it to current `SINGBOX`. |
+| `SINGBOX_LEGACY` | `sing-box-legacy` | Planned | Separate legacy sing-box schema only if its structure/semantics require a distinct serializer. |
 | `XRAY_BASE64` | n/a | Out of scope | Subscription transport containing share links, not a standalone routing configuration template. |
 
-## Client agent names versus target dialects
+## Three separate concepts
 
-A client agent is an application identity such as a User-Agent prefix or a name chosen by the operator. A target dialect is the format returned by Remnawave and accepted by the underlying core. Multiple agents can map to one dialect:
+- **Target dialect:** the native configuration schema and serializer. `mihomo` is one target.
+- **Remnawave response type:** a subscription response label such as `MIHOMO` or `CLASH`. A profile may declare more than one response type.
+- **Client agent:** an application name or operator-defined client alias. A profile may list arbitrary names in `client_agents`; the project does not hardcode a fixed application catalogue.
 
-- Current Mihomo-based clients should normally use the `MIHOMO` response type, even when their product name contains “Clash”.
-- Legacy clients explicitly requiring the original Clash core may use `CLASH`, but only with the compatibility limits of that old core.
-- Stash clients use `STASH`; a Stash YAML file is not a Mihomo config.
-- Current and legacy sing-box subscriptions use different response types and must keep separate schemas.
+Remnawave's default response rules show why these concepts should not be conflated: User-Agent conditions can route named Clash-family applications through the `MIHOMO` response type while a broader Clash condition can select `CLASH`. That is a response-selection decision, not a reason to maintain another rule compiler.
 
-The application-to-response-type mapping belongs in the consumer's Remnawave Response Rules, not in the source-list compiler. An operator can add or rename an agent rule without changing the source parser or native target adapter.
+The exact User-Agent matching regex and rule order remain in Remnawave Response Rules. `client_agents` is descriptive metadata for humans and downstream tooling; it does not generate or modify those regexes.
 
 ## Compatibility policy
 
 1. One target ID maps to one native schema and one serializer.
-2. Similar syntax does not imply identical semantics. In particular, Mihomo and original Clash remain separate targets.
-3. A target transform must reject unsupported matchers rather than silently dropping them or approximating them with broader rules.
-4. Every profile records its target, required variables and artifact paths; applications are free to use descriptive profile names.
+2. Multiple response types and client names may map to the same target.
+3. Differences between Mihomo-capable applications should be represented as profile options or feature presets, not by cloning the Mihomo backend.
+4. A target transform must reject unsupported matchers rather than silently dropping them or approximating them with broader rules.
 5. Native validation must use a pinned version of the actual core. A successful repository build only proves that the project rendered its own declared format.
 
 ## Upstream references
@@ -39,4 +38,3 @@ The application-to-response-type mapping belongs in the consumer's Remnawave Res
 - [Remnawave template catalog](https://github.com/remnawave/templates/blob/main/subscription-templates-list.json)
 - [Remnawave default response rules](https://github.com/remnawave/templates/blob/main/remnawave-default/response-rules/srr-default-config.json)
 - [Remnawave response-rule response types](https://github.com/remnawave/panel/blob/main/docs/learn-en/routing-rules.md)
-- [Original Clash project](https://github.com/Dreamacro/clash)
