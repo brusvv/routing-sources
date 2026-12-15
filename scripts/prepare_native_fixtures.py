@@ -109,13 +109,15 @@ def prepare_mihomo() -> None:
     prepare_mihomo_bundle("mihomo-inline")
 
 
-def prepare_sing_box() -> None:
-    bundle = _copy_bundle("sing-box")
+def prepare_sing_box_bundle(bundle_name: str) -> None:
+    bundle = _copy_bundle(bundle_name)
     config_path = bundle / "config.json"
     config = _read_json(config_path)
     proxy_tag = config.get("route", {}).get("final")
     if not isinstance(proxy_tag, str) or not proxy_tag:
-        raise SystemExit("sing-box fixture requires route.final to reference a proxy tag")
+        raise SystemExit(
+            f"sing-box fixture requires route.final to reference a proxy tag: {bundle_name}"
+        )
 
     config["inbounds"] = [
         {
@@ -130,6 +132,11 @@ def prepare_sing_box() -> None:
         {"type": "direct", "tag": proxy_tag},
     ]
     _write_json(config_path, config)
+
+
+def prepare_sing_box() -> None:
+    prepare_sing_box_bundle("sing-box")
+    prepare_sing_box_bundle("sing-box-inline")
 
 
 def main() -> None:
