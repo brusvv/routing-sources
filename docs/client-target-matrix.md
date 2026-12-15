@@ -8,7 +8,7 @@ The Remnawave UI exposes `MIHOMO` and `CLASH` as separate subscription/response 
 | --- | --- | --- | --- |
 | `XRAY_JSON` | `xray` | Implemented | Xray JSON routing/settings/DNS artifacts; profile: `xray-foreign-single`. |
 | `MIHOMO` | `mihomo` | Implemented | Native Mihomo YAML; classical local rule providers; profile: `mihomo-foreign-single`. |
-| `CLASH` | `mihomo` | Shared backend | Uses the same Mihomo renderer and rule-provider artifact model; no separate `clash` backend or target. |
+| `CLASH` | `mihomo` | Shared backend | Uses the same Mihomo renderer and either the `local-rule-providers` or `inline-rules` packaging preset; no separate `clash` backend or target. |
 | `SINGBOX` | `sing-box` | Implemented | Current sing-box JSON route actions and local source rule-sets; profile: `sing-box-foreign-single`. |
 | `STASH` | `stash` | Implemented | Native Stash YAML with local classical rule providers; profile: `stash-foreign-single`. |
 | `XRAY_BASE64` | n/a | Out of scope | Subscription transport containing share links, not a standalone routing configuration template. |
