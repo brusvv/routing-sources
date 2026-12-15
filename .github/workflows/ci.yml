@@ -32,4 +32,4 @@ jobs:
           routing-sources --root . build xray-foreign-single-settings
           routing-sources --root . build xray-foreign-single-dns
           routing-sources --root . build mihomo-foreign-single --var proxy_name=EXISTING_PROXY
-          routing-sources --root . build sing-box-foreign-single --var direct_name=direct --var proxy_name=proxy
+          routing-sources --root . build sing-box-foreign-single --var proxy_name=proxy
