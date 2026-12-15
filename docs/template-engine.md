@@ -47,11 +47,19 @@ Build one template:
 routing-sources build xray-foreign-single --var balancer_tag=foreign
 ```
 
+Feature presets keep the target dialect stable while changing how rule data is packaged. Mihomo currently provides two profiles for the same `MIHOMO`/`CLASH` response target:
+
+- `local-rule-providers`: six-file bundle (`config.yaml` plus five provider payloads). Use when the consumer can read the referenced local files.
+- `inline-rules`: one self-contained `config.yaml`, with all domain and CIDR entries expanded directly into `rules`. Use when the consumer receives only a single configuration document and cannot load sidecar files.
+
+Both presets compile the same sources and must produce the same route decisions. Assign operator-defined `client_agents` names to the profile matching the capabilities of the actual app/version; the project does not assume that every app with “Clash” in its name has identical sidecar-file support.
+
 List and build complete client bundles:
 
 ```bash
 routing-sources profiles
 routing-sources build-profile mihomo-foreign-single --var proxy_name=EXISTING_PROXY -o dist/bundles/mihomo
+routing-sources build-profile mihomo-foreign-single-inline --var proxy_name=EXISTING_PROXY -o dist/bundles/mihomo-inline
 routing-sources build-profile sing-box-foreign-single --var proxy_name=proxy -o dist/bundles/sing-box
 routing-sources build-profile stash-foreign-single --var proxy_name=EXISTING_PROXY -o dist/bundles/stash
 ```
