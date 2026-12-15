@@ -15,7 +15,23 @@ Official references:
 
 ## Build the Remnawave template documents
 
-Run from the root of this repository:
+The recommended way is to create a complete transfer package in one command:
+
+```bash
+routing-sources build-remnawave -o dist/remnawave-package
+```
+
+It contains:
+
+- four core-native template documents, each in its own folder;
+- `response-rules.fragment.json`;
+- `template-catalog.json`;
+- `deeplink-registry.json`;
+- this integration guide as `README.md`.
+
+It never contains a user's short UUID or a rendered subscription URL. Upload the four template documents to the matching core tabs and merge the Response Rule fragment into the panel's ordered rules.
+
+You can also build one template profile at a time. Run from the root of this repository:
 
 ```bash
 routing-sources build-profile mihomo-remnawave-foreign-single \
