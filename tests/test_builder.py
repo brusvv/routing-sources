@@ -225,3 +225,28 @@ def test_sing_box_source_rule_sets_are_actionless_headless_rules():
     assert {"domain", "domain_regex"} <= set(trackers["rules"][0])
     assert "ip_cidr" in private["rules"][0]
     assert "action" not in private["rules"][0]
+
+
+
+def test_stash_yaml_template_uses_stash_local_provider_contract():
+    result = build_template(ROOT, get_manifest("stash-foreign-single"), {
+        "proxy_name": "MY_STASH_OUTBOUND"
+    })
+
+    assert result["proxy-groups"][0]["proxies"] == ["MY_STASH_OUTBOUND"]
+    assert result["rules"][-1] == "MATCH,PROXY"
+    assert result["rule-providers"]["ads"] == {
+        "behavior": "classical",
+        "format": "yaml",
+        "path": "./rules/ads.yaml",
+    }
+    assert "type" not in result["rule-providers"]["ads"]
+
+
+def test_stash_provider_payload_supports_regex_and_ipv6():
+    trackers = build_template(ROOT, get_manifest("stash-provider-bittorrent-trackers"))
+    private = build_template(ROOT, get_manifest("stash-provider-private-reserved"))
+
+    assert any(rule.startswith("DOMAIN-REGEX,") for rule in trackers["payload"])
+    assert any(rule.startswith("IP-CIDR6,") for rule in private["payload"])
+    assert all(rule.count(",") == 1 for rule in trackers["payload"])
