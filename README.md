@@ -37,11 +37,11 @@ Use `-o path/to/file.json` to write one rendered artifact. For a complete client
 
 Each template has a versioned `manifest.json` that declares its target, output, source template, typed variables and validation requirements. `@include:path/to/list.txt` expands a source list. A complete JSON string value `${variable_name}` is replaced with a type-checked JSON value; arbitrary string interpolation is intentionally not supported.
 
-The current backends are Xray JSON, Mihomo YAML, Stash YAML and sing-box JSON. They share typed variables and source lists while keeping native output schemas separate. Legacy Clash and sing-box legacy remain separate future targets. Client application names are mapped to these dialects by the consumer's response rules, not by cloning a backend.
+The current backends are Xray JSON, Mihomo YAML, Stash YAML and sing-box JSON. Remnawave `MIHOMO` and `CLASH` response types both use the same Mihomo backend; client application names remain separate profile metadata and response-rule concerns. A legacy sing-box schema may require a separate target after native compatibility review.
 
 ## Important
 
-- Mihomo and legacy Clash are distinct targets; do not generate one by renaming the other.
+- Remnawave `MIHOMO` and `CLASH` response types share the `mihomo` target in this project; do not create a second Clash serializer for client-name differences.
 - Source lists are not universal threat-intelligence feeds. Review provenance, duplicates, overlaps and policy order.
 - A successful build validates repository-level structure, not compatibility with every deployed core version. Run a version-pinned native validator and representative route tests before deployment.
 - Consumers should pin this repository to an immutable commit or release. Do not fetch a moving branch in production.
