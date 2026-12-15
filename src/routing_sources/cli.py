@@ -151,15 +151,16 @@ def main(argv: Sequence[str] | None = None) -> int:
                 return 0
 
             print(
-                f"{'ID':24} {'PLATFORMS':32} {'RESPONSE':12} "
-                f"{'TEMPLATE STATUS':36} DEEPLINK"
+                f"{'ID':24} {'PLATFORMS':32} {'RESPONSE':14} "
+                f"{'DEFAULT RULE':24} {'TEMPLATE STATUS':36} DEEPLINK"
             )
             for client in clients:
                 platforms = ",".join(client.get("platforms", []))
                 response_type = client.get("response_type") or "-"
+                default_rule = client.get("default_response_rule") or "-"
                 print(
-                    f"{client['id']:24} {platforms:32} {response_type:12} "
-                    f"{client['template_engine_status']:36} "
+                    f"{client['id']:24} {platforms:32} {response_type:14} "
+                    f"{default_rule:24} {client['template_engine_status']:36} "
                     f"{client['deeplink_template']}"
                 )
             return 0
