@@ -24,5 +24,6 @@
     "XRAY_JSON"
   ],
   "client_agents": [],
-  "feature_preset": "xray-native-rules"
+  "feature_preset": "xray-native-rules",
+  "delivery_mode": "multi-component"
 }
