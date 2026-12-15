@@ -62,7 +62,16 @@ def resolve_variables(manifest: TemplateManifest, supplied: dict[str, Any]) -> d
     return resolved
 
 
-def _expand_includes(value: Any, repo_root: Path) -> Any:
+def _read_include(repo_root: Path, relative: str) -> list[str]:
+    source = _safe_repo_path(repo_root, relative)
+    return [
+        line.strip()
+        for line in source.read_text(encoding="utf-8").splitlines()
+        if line.strip() and not line.lstrip().startswith("#")
+    ]
+
+
+def _expand_includes(value: Any, repo_root: Path, *, in_array: bool = False) -> Any:
     if isinstance(value, dict):
         return {key: _expand_includes(item, repo_root) for key, item in value.items()}
     if isinstance(value, list):
@@ -80,17 +89,18 @@ def _expand_includes(value: Any, repo_root: Path) -> Any:
                     ]
                     expanded.extend(entries)
                     continue
-            expanded.append(_expand_includes(item, repo_root))
+            expanded.append(_expand_includes(item, repo_root, in_array=True))
         return expanded
     if isinstance(value, str):
         match = _INCLUDE.fullmatch(value)
         if match:
-            source = _safe_repo_path(repo_root, match.group(1))
-            return [
-                line.strip()
-                for line in source.read_text(encoding="utf-8").splitlines()
-                if line.strip() and not line.lstrip().startswith("#")
-            ]
+            if not in_array:
+                raise BuildError(
+                    "Source includes must be complete string items inside JSON arrays"
+                )
+            return _read_include(repo_root, match.group(1))
+        if value.startswith("@include:"):
+            raise BuildError(f"Malformed source include marker: {value!r}")
         return value
     return value
 
@@ -107,6 +117,11 @@ def _expand_variables(value: Any, variables: dict[str, Any]) -> Any:
             if name not in variables:
                 raise BuildError(f"Unresolved variable: {name}")
             return variables[name]
+        if "${" in value:
+            raise BuildError(
+                "Variables must occupy a complete JSON string value; "
+                f"unsafe interpolation in {value!r}"
+            )
     return value
 
 
