@@ -31,5 +31,10 @@
       "template_id": "mihomo-provider-private-reserved",
       "path": "rules/private-reserved.yaml"
     }
-  ]
+  ],
+  "remnawave_response_types": [
+    "MIHOMO",
+    "CLASH"
+  ],
+  "client_agents": []
 }
