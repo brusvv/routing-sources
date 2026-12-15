@@ -1,0 +1,21 @@
+{
+  "id": "xray-remnawave-foreign-single",
+  "version": 1,
+  "name": "Xray Remnawave Foreign Single",
+  "description": "Remnawave-native XRAY_JSON subscription template using addVirtualHostAsOutbound and the shared source lists. Requires Remnawave 2.6.3 or newer.",
+  "target": "xray",
+  "output_type": "json",
+  "template": "templates/xray/remnawave/foreign-single/config.template.json",
+  "output": "dist/remnawave/xray/config.json",
+  "variables": [],
+  "required_paths": [
+    "remnawave.addVirtualHostAsOutbound",
+    "routing.rules",
+    "inbounds",
+    "outbounds"
+  ],
+  "required_tags": [
+    "direct",
+    "block"
+  ]
+}
