@@ -144,7 +144,8 @@ def load_manifest(path: Path) -> TemplateManifest:
 def discover_manifests(root: Path) -> list[tuple[Path, TemplateManifest]]:
     result: list[tuple[Path, TemplateManifest]] = []
     ids: set[str] = set()
-    for path in sorted(root.glob("**/manifest.json")):
+    paths = sorted(set(root.glob("**/manifest.json")) | set(root.glob("**/*.manifest.json")))
+    for path in paths:
         manifest = load_manifest(path)
         if manifest.id in ids:
             _fail(f"Duplicate template id: {manifest.id}")
