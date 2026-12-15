@@ -16,12 +16,12 @@
 
 ## Target-native validation
 
-Repository-level validation is not a replacement for target-core validation.
+Repository-level validation is not a replacement for target-core validation. CI pins Xray `v26.11.9`, Mihomo `v1.19.35` and sing-box `v1.14.9`; these pins are explicit and updated deliberately.
 
-- Xray: validate the fully assembled config or fragment with the exact deployed Xray version and its surrounding inbounds/outbounds/balancers.
-- Mihomo: use the exact Mihomo binary/config schema version.
-- sing-box: use the exact sing-box version and `check` command; validate local source-format rule-set files and action-based route rules against that version.
-- Stash: validate with its own documented schema/runtime or a pinned fixture. Remnawave `CLASH` is mapped to the same Mihomo target in this project; validate the output against the supported Mihomo core version and the capabilities of each intended client application.
+- Xray: CI assembles the routing, DNS and settings fragments into a complete fixture and runs `xray run -test -c` with a pinned Xray release.
+- Mihomo: CI adds a stub outbound to the generated fragment and runs `mihomo -t -f` with a pinned Mihomo release; local provider files are loaded from the generated bundle.
+- sing-box: CI adds stub inbound/outbounds and runs `sing-box check -c` with a pinned current sing-box release; local source-format rule-set files are loaded from the generated bundle.
+- Stash: repository tests validate YAML structure and the documented local rule-provider contract. The official Stash documentation describes the app and its rule-provider format but does not document a portable Linux config-check CLI, so CI must not label YAML parsing as native Stash validation. Remnawave `CLASH` maps to the shared Mihomo target; validate output against Mihomo and each intended application's supported feature subset.
 - Validate first-match rule order and route representative domains/IPs against the final assembled configuration.
 
 ## Existing Xray profile review items
