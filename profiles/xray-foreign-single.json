@@ -1,0 +1,23 @@
+{
+  "id": "xray-foreign-single",
+  "version": 1,
+  "name": "Xray Foreign Single Bundle",
+  "target": "xray",
+  "artifacts": [
+    {
+      "template_id": "xray-foreign-single",
+      "path": "routing/rules.json",
+      "variables": [
+        "balancer_tag"
+      ]
+    },
+    {
+      "template_id": "xray-foreign-single-settings",
+      "path": "routing/settings.json"
+    },
+    {
+      "template_id": "xray-foreign-single-dns",
+      "path": "dns/config.json"
+    }
+  ]
+}
