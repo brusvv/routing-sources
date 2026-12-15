@@ -1,0 +1,14 @@
+{
+  "id": "stash-provider-ads",
+  "version": 1,
+  "name": "Stash ads Rule Provider",
+  "description": "Local Stash classical YAML provider generated from sources/domains/block-ads-telemetry-new.txt.",
+  "target": "stash",
+  "output_type": "yaml",
+  "template": "templates/stash/foreign-single/providers/ads.template.yaml",
+  "output": "dist/stash/foreign-single/rules/ads.yaml",
+  "variables": [],
+  "required_paths": [
+    "payload"
+  ]
+}
