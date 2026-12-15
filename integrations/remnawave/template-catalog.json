@@ -137,5 +137,31 @@
     "matching": "exact",
     "fallback": "Default template for the selected response type when the requested template name is not found",
     "operational_warning": "A misspelled or wrong-core template name can silently fall back to Default. Verify the exact name and core in the Panel."
+  },
+  "upstream_contract_snapshot": {
+    "verified_at": "2026-12-15",
+    "github_revisions": {
+      "remnawave/backend": "6853666801d6d1925b6aec55824106100485777a",
+      "remnawave/templates": "0355d871b18a2d36e6c908214ee8f3bec4d79538"
+    },
+    "verified_files": [
+      "libs/contract/models/response-rules/response-rule-modifications.schema.ts",
+      "libs/contract/models/response-rules/response-rule.schema.ts",
+      "src/modules/subscription-template/repositories/subscription-template.repository.ts",
+      "src/modules/subscription-template/subscription-template.service.ts",
+      "src/modules/subscription-template/generators/xray-json.generator.service.ts",
+      "src/modules/subscription-template/render-templates.service.ts",
+      "remnawave-default/subscription-templates/mihomo.yaml",
+      "remnawave-default/subscription-templates/stash.yaml",
+      "remnawave-default/subscription-templates/singbox.json",
+      "remnawave-default/subscription-templates/xray-json.json",
+      "remnawave-default/response-rules/srr-default-config.json"
+    ],
+    "verified_contracts": [
+      "ResponseRuleModificationsSchema.subscriptionTemplate is an optional non-empty string.",
+      "The template repository looks up by exact (name, templateType), then silently falls back to the Default template for that response type.",
+      "The Xray JSON generator returns a JSON array with one rendered config object per resolved host.",
+      "Host-level Xray JSON template overrides take precedence unless ignoreHostXrayJsonTemplate is true."
+    ]
   }
 }
