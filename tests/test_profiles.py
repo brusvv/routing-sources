@@ -34,7 +34,9 @@ def test_catalog_discovers_one_bundle_for_each_supported_target():
         "mihomo-foreign-single",
         "mihomo-foreign-single-inline",
         "sing-box-foreign-single",
+        "sing-box-foreign-single-inline",
         "stash-foreign-single",
+        "stash-foreign-single-inline",
     }
 
 
@@ -187,12 +189,13 @@ def test_stash_bundle_builds_config_and_all_five_rule_providers():
 
 
 
-def test_mihomo_profile_maps_both_remnawave_types_to_one_target():
+def test_mihomo_profile_uses_current_remnawave_response_type_only():
     profile = get_profile("mihomo-foreign-single")
 
     assert profile.target == "mihomo"
-    assert profile.remnawave_response_types == ("MIHOMO", "CLASH")
+    assert profile.remnawave_response_types == ("MIHOMO",)
     assert profile.client_agents == ()
+    assert profile.delivery_mode == "sidecar-bundle"
 
 
 def test_profile_accepts_arbitrary_user_defined_client_agent_names(tmp_path: Path):
@@ -211,7 +214,7 @@ def test_profile_accepts_arbitrary_user_defined_client_agent_names(tmp_path: Pat
     profile = load_profile(profile_path, MANIFESTS)
 
     assert profile.target == "mihomo"
-    assert profile.remnawave_response_types == ("MIHOMO", "CLASH")
+    assert profile.remnawave_response_types == ("MIHOMO",)
     assert profile.client_agents == (
         "My custom Android client",
         "Desktop Agent / nightly",
@@ -247,15 +250,19 @@ def test_profile_rejects_duplicate_client_agent_names(tmp_path: Path):
 
 
 
-def test_profiles_cli_shows_mihomo_and_clash_aliases(capsys):
+def test_profiles_cli_shows_response_types_presets_and_delivery_modes(capsys):
     result = main(["--root", str(ROOT), "profiles"])
 
     assert result == 0
     output = capsys.readouterr().out
     assert "mihomo-foreign-single" in output
-    assert "MIHOMO,CLASH" in output
+    assert "MIHOMO" in output
+    assert "CLASH" not in output
     assert "local-rule-providers" in output
-    assert "inline-rules" in output
+    assert "inline-rule-providers" in output
+    assert "inline-route-rules" in output
+    assert "single-document" in output
+    assert "sidecar-bundle" in output
 
 
 
@@ -283,16 +290,28 @@ def test_mihomo_inline_profile_is_self_contained():
 
     assert profile.target == "mihomo"
     assert profile.feature_preset == "inline-rules"
-    assert profile.remnawave_response_types == ("MIHOMO", "CLASH")
+    assert profile.remnawave_response_types == ("MIHOMO",)
     assert len(artifacts) == 1
     assert set(by_path) == {"config.yaml"}
 
     config = yaml.safe_load(by_path["config.yaml"])
-    assert "rule-providers" not in config
     assert config["proxy-groups"][0]["proxies"] == ["MY_EXISTING_PROXY"]
     assert config["rules"][-1] == "MATCH,PROXY"
-    assert any(rule.startswith("DOMAIN-REGEX,") for rule in config["rules"])
-    assert any(rule.startswith("IP-CIDR6,") for rule in config["rules"])
+    assert set(config["rule-providers"]) == {
+        "ads", "bittorrent-trackers", "proxy-selected", "direct-local", "private-reserved"
+    }
+    assert all(
+        provider["type"] == "inline"
+        for provider in config["rule-providers"].values()
+    )
+    assert any(
+        rule.startswith("DOMAIN-REGEX,")
+        for rule in config["rule-providers"]["bittorrent-trackers"]["payload"]
+    )
+    assert any(
+        rule.startswith("IP-CIDR6,")
+        for rule in config["rule-providers"]["private-reserved"]["payload"]
+    )
 
 
 def test_mihomo_profiles_declare_distinct_file_and_inline_presets():
@@ -301,8 +320,11 @@ def test_mihomo_profiles_declare_distinct_file_and_inline_presets():
 
     assert providers.target == inline.target == "mihomo"
     assert providers.feature_preset == "local-rule-providers"
-    assert inline.feature_preset == "inline-rules"
-    assert providers.remnawave_response_types == inline.remnawave_response_types
+    assert inline.feature_preset == "inline-rule-providers"
+    assert providers.remnawave_response_types == ()
+    assert inline.remnawave_response_types == ("MIHOMO",)
+    assert providers.delivery_mode == "sidecar-bundle"
+    assert inline.delivery_mode == "single-document"
 
 
 def test_profile_rejects_invalid_feature_preset_id(tmp_path: Path):
@@ -316,4 +338,100 @@ def test_profile_rejects_invalid_feature_preset_id(tmp_path: Path):
     profile_path.write_text(json.dumps(original), encoding="utf-8")
 
     with pytest.raises(ManifestError, match="feature_preset"):
+        load_profile(profile_path, MANIFESTS)
+
+
+
+def test_sing_box_inline_profile_builds_single_document_without_sidecars():
+    profile = get_profile("sing-box-foreign-single-inline")
+    artifacts = build_profile(
+        profile, MANIFESTS, ROOT, {"proxy_name": "MY_CUSTOM_PROXY"}
+    )
+    by_path = {artifact.path: artifact.content for artifact in artifacts}
+
+    assert len(artifacts) == 1
+    assert profile.delivery_mode == "single-document"
+    assert profile.remnawave_response_types == ("SINGBOX",)
+    config = json.loads(by_path["config.json"])
+    assert config["route"]["final"] == "MY_CUSTOM_PROXY"
+    assert "rule_set" not in config["route"]
+    proxy_rule = next(
+        rule for rule in config["route"]["rules"]
+        if rule.get("domain_suffix") and rule.get("outbound") == "MY_CUSTOM_PROXY"
+    )
+    assert proxy_rule["action"] == "route"
+    assert any(
+        rule.get("action") == "reject" and rule.get("domain_suffix")
+        for rule in config["route"]["rules"]
+    )
+    assert any(
+        rule.get("ip_cidr") and rule.get("outbound") == "direct"
+        for rule in config["route"]["rules"]
+    )
+
+
+def test_stash_inline_profile_uses_native_inline_rule_providers():
+    profile = get_profile("stash-foreign-single-inline")
+    artifacts = build_profile(
+        profile, MANIFESTS, ROOT, {"proxy_name": "MY_STASH_PROXY"}
+    )
+    assert len(artifacts) == 1
+    assert profile.delivery_mode == "single-document"
+    assert profile.remnawave_response_types == ("STASH",)
+
+    config = yaml.safe_load(artifacts[0].content)
+    assert config["proxy-groups"][0]["proxies"] == ["MY_STASH_PROXY"]
+    assert config["rules"][-1] == "MATCH,PROXY"
+    assert set(config["rule-providers"]) == {
+        "ads", "bittorrent-trackers", "proxy-selected", "direct-local", "private-reserved"
+    }
+    assert all(
+        provider["type"] == "inline"
+        for provider in config["rule-providers"].values()
+    )
+    assert any(
+        rule.startswith("DOMAIN-REGEX,")
+        for rule in config["rule-providers"]["bittorrent-trackers"]["payload"]
+    )
+
+
+@pytest.mark.parametrize(
+    ("delivery_mode", "artifact_count", "message"),
+    [
+        ("single-document", 2, "exactly one artifact"),
+        ("sidecar-bundle", 1, "requires a config and sidecar"),
+        ("multi-component", 1, "at least two artifacts"),
+    ],
+)
+def test_profile_validates_delivery_mode_artifact_count(
+    tmp_path: Path, delivery_mode: str, artifact_count: int, message: str
+):
+    original = json.loads(
+        (ROOT / "profiles" / "mihomo-foreign-single.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    original["delivery_mode"] = delivery_mode
+    artifacts = original["artifacts"][:artifact_count]
+    if artifact_count == 2:
+        artifacts[1]["path"] = "bundle/rules-extra.yaml"
+    original["artifacts"] = artifacts
+    profile_path = tmp_path / "delivery-profile.json"
+    profile_path.write_text(json.dumps(original), encoding="utf-8")
+
+    with pytest.raises(ManifestError, match=message):
+        load_profile(profile_path, MANIFESTS)
+
+
+def test_profile_rejects_unknown_delivery_mode(tmp_path: Path):
+    original = json.loads(
+        (ROOT / "profiles" / "mihomo-foreign-single-inline.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    original["delivery_mode"] = "subscription-magically-bundles-files"
+    profile_path = tmp_path / "unknown-delivery-mode.json"
+    profile_path.write_text(json.dumps(original), encoding="utf-8")
+
+    with pytest.raises(ManifestError, match="delivery_mode"):
         load_profile(profile_path, MANIFESTS)
