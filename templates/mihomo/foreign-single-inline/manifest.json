@@ -1,0 +1,22 @@
+{
+  "id": "mihomo-foreign-single-inline",
+  "version": 1,
+  "name": "Mihomo Foreign Single Inline",
+  "description": "Self-contained Mihomo YAML routing fragment with inline rules and no external provider files.",
+  "target": "mihomo",
+  "output_type": "yaml",
+  "template": "templates/mihomo/foreign-single-inline/config.template.yaml",
+  "output": "dist/mihomo/foreign-single-inline/config.yaml",
+  "variables": [
+    {
+      "name": "proxy_name",
+      "type": "string",
+      "required": true,
+      "description": "Existing Mihomo proxy or proxy-group tag selected by this profile."
+    }
+  ],
+  "required_paths": [
+    "rules",
+    "proxy-groups"
+  ]
+}
