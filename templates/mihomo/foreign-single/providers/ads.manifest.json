@@ -1,0 +1,14 @@
+{
+  "id": "mihomo-provider-ads",
+  "version": 1,
+  "name": "Mihomo Advertising and telemetry Rule Provider",
+  "description": "Local classical rule-provider payload generated from sources/domains/block-ads-telemetry-new.txt.",
+  "target": "mihomo",
+  "output_type": "yaml",
+  "template": "templates/mihomo/foreign-single/providers/ads.template.yaml",
+  "output": "dist/mihomo/foreign-single/rules/ads.yaml",
+  "variables": [],
+  "required_paths": [
+    "payload"
+  ]
+}
