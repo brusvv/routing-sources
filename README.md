@@ -26,6 +26,7 @@ routing-sources build sing-box-foreign-single --var proxy_name=proxy
 routing-sources profiles
 routing-sources build-profile xray-foreign-single --var balancer_tag=foreign -o dist/bundles/xray
 routing-sources build-profile mihomo-foreign-single --var proxy_name=EXISTING_PROXY -o dist/bundles/mihomo
+routing-sources build-profile mihomo-foreign-single-inline --var proxy_name=EXISTING_PROXY -o dist/bundles/mihomo-inline
 routing-sources build-profile sing-box-foreign-single --var proxy_name=proxy -o dist/bundles/sing-box
 routing-sources build-profile stash-foreign-single --var proxy_name=EXISTING_PROXY -o dist/bundles/stash
 pytest
@@ -37,7 +38,7 @@ Use `-o path/to/file.json` to write one rendered artifact. For a complete client
 
 Each template has a versioned `manifest.json` that declares its target, output, source template, typed variables and validation requirements. `@include:path/to/list.txt` expands a source list. A complete JSON string value `${variable_name}` is replaced with a type-checked JSON value; arbitrary string interpolation is intentionally not supported.
 
-The current backends are Xray JSON, Mihomo YAML, Stash YAML and current sing-box JSON. Remnawave `MIHOMO` and `CLASH` response types both use the same Mihomo backend; client application names remain separate profile metadata and response-rule concerns. Legacy sing-box response formats are out of scope.
+The current backends are Xray JSON, Mihomo YAML, Stash YAML and current sing-box JSON. Remnawave `MIHOMO` and `CLASH` response types both use the same Mihomo backend. Mihomo provides two feature presets: local rule-provider bundles and self-contained inline rules. Client application names remain separate profile metadata and can be associated with the preset required by that application. Legacy sing-box response formats are out of scope.
 
 ## Important
 
