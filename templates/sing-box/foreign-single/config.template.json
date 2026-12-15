@@ -29,7 +29,7 @@
           "proxy-selected"
         ],
         "action": "route",
-        "outbound": "proxy"
+        "outbound": "${proxy_name}"
       },
       {
         "rule_set": [
