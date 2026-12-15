@@ -1,0 +1,14 @@
+{
+  "id": "mihomo-provider-bittorrent-trackers",
+  "version": 1,
+  "name": "Mihomo BitTorrent trackers Rule Provider",
+  "description": "Local classical rule-provider payload generated from sources/domains/bittorrent-trackers-new.txt.",
+  "target": "mihomo",
+  "output_type": "yaml",
+  "template": "templates/mihomo/foreign-single/providers/bittorrent-trackers.template.yaml",
+  "output": "dist/mihomo/foreign-single/rules/bittorrent-trackers.yaml",
+  "variables": [],
+  "required_paths": [
+    "payload"
+  ]
+}
