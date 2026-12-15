@@ -1,0 +1,21 @@
+{
+  "id": "mihomo-foreign-single-inline",
+  "version": 1,
+  "name": "Mihomo Foreign Single Inline Bundle",
+  "target": "mihomo",
+  "feature_preset": "inline-rules",
+  "artifacts": [
+    {
+      "template_id": "mihomo-foreign-single-inline",
+      "path": "config.yaml",
+      "variables": [
+        "proxy_name"
+      ]
+    }
+  ],
+  "remnawave_response_types": [
+    "MIHOMO",
+    "CLASH"
+  ],
+  "client_agents": []
+}
