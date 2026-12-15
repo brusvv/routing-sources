@@ -243,3 +243,13 @@ def test_profile_rejects_duplicate_client_agent_names(tmp_path: Path):
 
     with pytest.raises(ManifestError, match="duplicate value"):
         load_profile(profile_path, MANIFESTS)
+
+
+
+def test_profiles_cli_shows_mihomo_and_clash_aliases(capsys):
+    result = main(["--root", str(ROOT), "profiles"])
+
+    assert result == 0
+    output = capsys.readouterr().out
+    assert "mihomo-foreign-single" in output
+    assert "MIHOMO,CLASH" in output
