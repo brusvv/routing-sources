@@ -1,0 +1,88 @@
+# Remnawave client deep links
+
+## Finding
+
+Deep links are feasible, but they belong to the **Remnawave subscription page / installation guide**, not to the generated Xray, Mihomo, sing-box or Stash configuration.
+
+The subscription page already supports buttons with type **subscriptionLink**. The current frontend:
+
+1. constructs the user’s normal subscription URL from the current subscription-page URL and the user’s short UUID;
+2. runs the button link through **TemplateEngine.formatWithMetaInfo**;
+3. opens the result with **window.open(..., "_blank")**.
+
+The current formatter substitutes **{{SUBSCRIPTION_LINK}}**, **{{USERNAME}}** and the existing HAPP/INCY encrypted-link placeholders. It substitutes strings as-is; it does **not** percent-encode the subscription URL or username. The current URL constructor also clears the page URL’s query, hash and auth before adding the user’s short UUID.
+
+Sources:
+
+- [Remnawave default subscription-page config](https://github.com/remnawave/templates/blob/main/remnawave-default/subscription-page/subscription-page-default-config.json)
+- [Remnawave subscription-page installation guide connector](https://github.com/remnawave/subscription-page/blob/main/frontend/src/widgets/main/installation-guide/installation-guide.connector.tsx)
+- [Remnawave subscription-page TemplateEngine](https://github.com/remnawave/subscription-page/blob/main/frontend/src/shared/utils/template-engine.ts)
+- [Remnawave subscription URL constructor](https://github.com/remnawave/subscription-page/blob/main/frontend/src/shared/utils/construct-subscription-url/construct-subscription-url.tsx)
+- [Remnawave template/response-format model](https://docs.rw/learn-en/templates/)
+
+## Confirmed client schemes
+
+The registry lives in [integrations/remnawave/deeplink-registry.json](../integrations/remnawave/deeplink-registry.json). It separates the URI scheme, target core, response type, URL location and encoding requirements. The registry does not assume that a client name determines the Remnawave response format.
+
+| Client | URI template | Target / response | Status in current Remnawave page formatter |
+| --- | --- | --- | --- |
+| Happ | **happ://add/{{SUBSCRIPTION_LINK}}** | Client-managed; no single target assumed | Ready: path-style link already appears in Remnawave default page config |
+| Prizrak-Box | **prizrak-box://install-config?url={{SUBSCRIPTION_LINK}}** | Mihomo / **MIHOMO** | Ready for documented plain HTTPS URL shape; retest if the subscription URL gains query parameters |
+| Stash | **stash://install-config?url={{SUBSCRIPTION_LINK_ENCODED}}** | Stash / **STASH** | Requires an encoded-placeholder extension |
+| Clash Verge Rev | **clash://install-config?url={{SUBSCRIPTION_LINK_ENCODED}}** | Mihomo / **MIHOMO** | Requires an encoded-placeholder extension |
+| Karing | **karing://install-config?url={{SUBSCRIPTION_LINK_ENCODED}}&name=Remnawave** | Depends on Karing selected core/format | Requires an encoded-placeholder extension |
+| sing-box for Android (SFA) | **sing-box://import-remote-profile?url={{SUBSCRIPTION_LINK_ENCODED}}#Remnawave** | sing-box / **SINGBOX** | Requires an encoded-placeholder extension |
+| FlClashX | **flclashx://install-config?url={{SUBSCRIPTION_LINK_ENCODED}}** | Mihomo / **MIHOMO** | Requires an encoded-placeholder extension |
+| v2rayNG | **v2rayng://install-config?url={{SUBSCRIPTION_LINK_ENCODED}}** | Xray-family; response selected by panel rules | Requires an encoded-placeholder extension |
+
+### Why encoding matters
+
+For schemes that place a subscription URL in a query parameter, the target URL should be encoded as **one query value**. Otherwise **?**, **&**, **#** or percent-escapes inside the subscription URL can be interpreted as part of the outer deep link.
+
+The requirement is explicit in the upstream docs/code:
+
+- Stash documents **stash://install-config?url=url-encoded** (and the **clash://** alias).
+- Clash Verge Rev documents **clash://install-config?url=URI-encoded-url**.
+- Karing says URL-scheme parameters must be URL-encoded.
+- sing-box’s graphical-client contract is **sing-box://import-remote-profile?url=urlEncodedURL#urlEncodedName**; SFA registers the **sing-box://import-remote-profile** Android intent and parses that URI.
+- FlClashX documents **flclashx://install-config?url=URL-encoded subscription link**.
+- v2rayNG registers **v2rayng://install-config** and reads the **url** query parameter; its import handler URL-decodes the extracted value.
+
+The registry therefore uses **{{SUBSCRIPTION_LINK_ENCODED}}** for query-value schemes. This is a **proposed new Remnawave TemplateEngine placeholder**, not a currently supported placeholder.
+
+## Small upstream change required
+
+Add two lazy values in Remnawave’s **TemplateEngine.formatWithMetaInfo**:
+
+    SUBSCRIPTION_LINK_ENCODED: encodeURIComponent(metaInfo.subscriptionUrl),
+    USERNAME_ENCODED: encodeURIComponent(metaInfo.username),
+
+This keeps the existing raw placeholders backward-compatible while allowing URI templates to comply with client encoding requirements. No client-specific encoding logic should be duplicated in the routing templates.
+
+After that extension, query-based buttons can safely use the registry’s encoded examples. Path-based Happ import can keep the currently supported raw **{{SUBSCRIPTION_LINK}}** form.
+
+## Important distinction: URL scheme vs response type
+
+**clash://** is a URI scheme registered by apps such as Clash Verge Rev, Karing and Stash. It does **not** mean that Remnawave should return the legacy **CLASH** format.
+
+Clash Verge Rev uses the Mihomo core. Modern Clash-branded apps that consume Mihomo YAML should be routed to Remnawave’s **MIHOMO** response type. The separate **CLASH** response type remains out of scope here.
+
+The deep link only opens the app’s import flow. The app then fetches the ordinary HTTPS subscription URL; Remnawave still selects the response format using the request’s client identity / Response Rules. A deep link does not package sidecar files and does not change **delivery_mode**.
+
+## Safety and UX
+
+- Treat the subscription URL as a bearer credential. A deep link contains it; never log it, commit a rendered link, paste it into public issue text or expose it in analytics.
+- Keep the action user-initiated. Do not auto-open a deep link on page load.
+- Do not use connection-control actions such as **connect**, **start** or **toggle** as subscription buttons. This registry is limited to profile import.
+- Some clients may import or activate a profile without a second confirmation. FlClashX documentation explicitly says its install-config link adds the profile immediately; test the UX and warning behavior on the exact client version.
+- Treat platform registration as app/version dependent. A registered scheme can fail if the app is absent, another app has claimed the scheme, or OS registration is broken.
+- Keep a visible copy-subscription-link fallback for every app-specific deep link.
+- Do not assume a deeplink response format from the URI scheme name. Configure Remnawave Response Rules separately.
+
+## Deferred / not promoted
+
+The registry leaves Shadowrocket, Streisand, Koala Clash and Clash Meta Android as deferred candidates. Their entries appear in one or more Remnawave template/config snapshots, but this pass did not establish a stable, current first-party URI contract for the exact app/version. They should be added only after checking the app’s own docs or source and testing an actual import.
+
+## Validation boundary
+
+Repository tests validate registry shape, placeholder compatibility and the separation between URI schemes and Remnawave response types. They do not launch native apps. Final validation still requires real devices/VMs, a live test subscription URL and current client versions.
