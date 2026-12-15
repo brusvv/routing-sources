@@ -54,6 +54,14 @@ Feature presets keep the target dialect stable while changing how rule data is p
 
 Both presets compile the same sources and must produce the same route decisions. Assign operator-defined `client_agents` names to the profile matching the capabilities of the actual app/version; the project does not assume that every app with “Clash” in its name has identical sidecar-file support.
 
+Profiles declare a `delivery_mode`:
+
+- `single-document`: exactly one generated configuration document. Suitable for a Remnawave subscription response body, subject to the target template's expected placeholders and surrounding settings.
+- `sidecar-bundle`: a primary config plus external provider/rule-set files. The consumer must materialize the extra files at the configured paths; Remnawave does not turn several build artifacts into one subscription response automatically.
+- `multi-component`: several fragments that a downstream integrator must merge/assemble before using them as one native configuration.
+
+For Remnawave subscription responses, prefer the self-contained profiles: Mihomo `inline-rule-providers`, Stash `inline-rule-providers`, and sing-box `inline-route-rules`. Sidecar bundles remain useful for manual filesystem deployments or a separately hosted remote-provider design.
+
 List and build complete client bundles:
 
 ```bash
@@ -61,10 +69,12 @@ routing-sources profiles
 routing-sources build-profile mihomo-foreign-single --var proxy_name=EXISTING_PROXY -o dist/bundles/mihomo
 routing-sources build-profile mihomo-foreign-single-inline --var proxy_name=EXISTING_PROXY -o dist/bundles/mihomo-inline
 routing-sources build-profile sing-box-foreign-single --var proxy_name=proxy -o dist/bundles/sing-box
+routing-sources build-profile sing-box-foreign-single-inline --var proxy_name=EXISTING_PROXY -o dist/bundles/sing-box-inline
 routing-sources build-profile stash-foreign-single --var proxy_name=EXISTING_PROXY -o dist/bundles/stash
+routing-sources build-profile stash-foreign-single-inline --var proxy_name=EXISTING_PROXY -o dist/bundles/stash-inline
 ```
 
-A profile validates template references, target compatibility, required variable mappings and unique safe artifact paths before rendering. All artifacts are rendered before the CLI writes the bundle. Variables are passed only to the templates that declare them. Optional `remnawave_response_types` records the Remnawave response labels served by the profile; optional `client_agents` records arbitrary app/agent names for downstream display. The response types are metadata aliases, not separate targets, and client names are not interpreted as User-Agent regular expressions. Only the current `SINGBOX` response type is in scope; legacy sing-box subscription formats are intentionally excluded.
+A profile validates template references, target compatibility, required variable mappings and unique safe artifact paths before rendering. All artifacts are rendered before the CLI writes the bundle. Variables are passed only to the templates that declare them. Optional `remnawave_response_types` records the Remnawave response labels served by a single-document profile; optional `client_agents` records arbitrary app/agent names for downstream display. Client names are not interpreted as User-Agent regular expressions. The legacy `CLASH` response type is not an alias for `MIHOMO` and is out of scope; modern Clash-branded apps that use Mihomo should be routed to `MIHOMO` by Remnawave Response Rules. Only the current `SINGBOX` response type is in scope; legacy sing-box subscription formats are intentionally excluded.
 
 For example, the Mihomo profile declares both Remnawave response types while leaving the app names operator-defined:
 
