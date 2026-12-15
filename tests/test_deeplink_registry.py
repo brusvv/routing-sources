@@ -3,7 +3,7 @@
 import json
 import re
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, quote, urlsplit
 
 from routing_sources.cli import main
 
@@ -78,6 +78,32 @@ def test_query_value_deeplinks_require_encoded_subscription_placeholder():
     for client in query_clients:
         if client["encoding"].startswith("percent-encode"):
             assert "{{SUBSCRIPTION_LINK_ENCODED}}" in client["deeplink_template"]
+
+
+def test_percent_encoded_query_deeplinks_preserve_the_entire_subscription_url():
+    registry = load_registry()
+    subscription_url = (
+        "https://sub.example.test/base/path/uuid"
+        "?token=abc%2Fdef&profile=one%26two#fragment"
+    )
+
+    for client in registry["clients"]:
+        if not client["encoding"].startswith("percent-encode"):
+            continue
+
+        template = client["deeplink_template"]
+        assert "{{SUBSCRIPTION_LINK_ENCODED}}" in template
+        rendered = template.replace(
+            "{{SUBSCRIPTION_LINK_ENCODED}}",
+            quote(subscription_url, safe=""),
+        )
+        parsed = urlsplit(rendered)
+        query = parse_qs(parsed.query, keep_blank_values=True)
+
+        assert query.get("url") == [subscription_url], client["id"]
+        assert "{{" not in rendered and "}}" not in rendered
+        assert "&profile=one" not in parsed.query, client["id"]
+        assert "#fragment" not in parsed.fragment, client["id"]
 
 
 def test_clash_uri_scheme_is_not_a_legacy_response_type_alias():
