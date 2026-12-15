@@ -247,6 +247,8 @@ def _validate_policy_name(value: Any, source: str) -> str:
         not isinstance(value, str)
         or not value
         or len(value) > 128
+        or "/" in value
+        or "\\\\" in value
         or any(ord(char) < 32 or char in ",\\r\\n" for char in value)
     ):
         raise BuildError(f"Invalid policy/outbound name in {source}: {value!r}")
