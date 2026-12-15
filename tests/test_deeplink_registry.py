@@ -197,6 +197,7 @@ def test_default_response_rule_mapping_is_explicit_and_never_uses_legacy_aliases
     assert clients["happ"]["default_response_rule"] == "Fallback Base64"
     assert clients["hiddify"]["response_type"] == "XRAY_BASE64"
     assert clients["hiddify"]["default_response_rule"] == "Fallback Base64"
+    assert clients["hiddify"]["remnawave_default_app_block"] == "vpn4tv"
     assert clients["hiddify"]["deeplink_template"] == (
         "hiddify://import/{{SUBSCRIPTION_LINK}}"
     )
