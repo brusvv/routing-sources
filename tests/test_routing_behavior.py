@@ -345,7 +345,7 @@ CASES = [
         id="private-ipv4",
     ),
     pytest.param(
-        None, "fc00::42", "direct", "private-ipv6",
+        None, "fc00::42", "direct", "private-reserved",
         id="private-ipv6",
     ),
     pytest.param(
