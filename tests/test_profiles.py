@@ -254,6 +254,8 @@ def test_profiles_cli_shows_mihomo_and_clash_aliases(capsys):
     output = capsys.readouterr().out
     assert "mihomo-foreign-single" in output
     assert "MIHOMO,CLASH" in output
+    assert "local-rule-providers" in output
+    assert "inline-rules" in output
 
 
 
