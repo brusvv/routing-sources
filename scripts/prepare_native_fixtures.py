@@ -71,12 +71,12 @@ def prepare_xray() -> None:
     _write_json(OUTPUT / "xray" / "config.json", config)
 
 
-def prepare_mihomo() -> None:
-    bundle = _copy_bundle("mihomo")
+def prepare_mihomo_bundle(bundle_name: str, fixture_name: str) -> None:
+    bundle = _copy_bundle(bundle_name)
     config_path = bundle / "config.yaml"
     config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
     if not isinstance(config, dict):
-        raise SystemExit("Generated Mihomo config must be a YAML object")
+        raise SystemExit(f"Generated Mihomo config must be a YAML object: {bundle_name}")
 
     group = next(
         (
@@ -86,7 +86,9 @@ def prepare_mihomo() -> None:
         None,
     )
     if group is None or group.get("proxies") != ["EXISTING_PROXY"]:
-        raise SystemExit("Mihomo fixture expects the EXISTING_PROXY profile variable")
+        raise SystemExit(
+            f"Mihomo fixture expects EXISTING_PROXY in bundle: {bundle_name}"
+        )
 
     config["proxies"] = [
         {
@@ -100,6 +102,11 @@ def prepare_mihomo() -> None:
         yaml.safe_dump(config, allow_unicode=True, sort_keys=False),
         encoding="utf-8",
     )
+
+
+def prepare_mihomo() -> None:
+    prepare_mihomo_bundle("mihomo", "mihomo")
+    prepare_mihomo_bundle("mihomo-inline", "mihomo-inline")
 
 
 def prepare_sing_box() -> None:
