@@ -8,9 +8,10 @@
 4. Resolve templates and source includes from the repository root only.
 5. Reject missing files, path traversal and unresolved placeholders.
 6. Preserve source line ordering and duplicates in v0.1.
-7. Validate required JSON paths and required tags declared by the manifest.
-8. Emit deterministic JSON/YAML with stable formatting.
-9. Keep build generation offline and read-only with respect to source files.
+7. Parse domain matchers and CIDRs into typed records with source path and 1-based line provenance before target-specific serialization.
+8. Validate required JSON paths and required tags declared by the manifest.
+9. Emit deterministic JSON/YAML with stable formatting.
+10. Keep build generation offline and read-only with respect to source files.
 
 ## Target-native validation
 
