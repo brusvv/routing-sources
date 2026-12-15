@@ -1,0 +1,169 @@
+"""Deterministic, safe template expansion."""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+from typing import Any
+
+from .errors import BuildError, ValidationError
+from .manifest import TemplateManifest
+
+_INCLUDE = re.compile(r"^@include:([A-Za-z0-9_./-]+)$")
+_VARIABLE = re.compile(r"^\$\{([a-z0-9._-]+)\}$")
+
+
+def _safe_repo_path(repo_root: Path, relative: str) -> Path:
+    candidate = (repo_root / relative).resolve()
+    root = repo_root.resolve()
+    try:
+        candidate.relative_to(root)
+    except ValueError as exc:
+        raise BuildError(f"Path escapes repository root: {relative}") from exc
+    if not candidate.is_file():
+        raise BuildError(f"Referenced file does not exist: {relative}")
+    return candidate
+
+
+def _coerce(value: Any, kind: str, name: str) -> Any:
+    if kind == "string" and isinstance(value, str):
+        return value
+    if kind == "boolean" and isinstance(value, bool):
+        return value
+    if kind == "integer" and isinstance(value, int) and not isinstance(value, bool):
+        return value
+    if kind == "number" and isinstance(value, (int, float)) and not isinstance(value, bool):
+        return value
+    raise BuildError(f"Variable {name!r} must have type {kind}")
+
+
+def resolve_variables(manifest: TemplateManifest, supplied: dict[str, Any]) -> dict[str, Any]:
+    declared = {item.name: item for item in manifest.variables}
+    unknown = sorted(set(supplied) - set(declared))
+    if unknown:
+        raise BuildError(f"Unknown template variable(s): {', '.join(unknown)}")
+
+    resolved: dict[str, Any] = {}
+    missing: list[str] = []
+    for name, spec in declared.items():
+        if name in supplied:
+            value = supplied[name]
+        elif spec.default is not None:
+            value = spec.default
+        elif spec.required:
+            missing.append(name)
+            continue
+        else:
+            continue
+        resolved[name] = _coerce(value, spec.type, name)
+    if missing:
+        raise BuildError(f"Missing required variable(s): {', '.join(missing)}")
+    return resolved
+
+
+def _expand_includes(value: Any, repo_root: Path) -> Any:
+    if isinstance(value, dict):
+        return {key: _expand_includes(item, repo_root) for key, item in value.items()}
+    if isinstance(value, list):
+        expanded: list[Any] = []
+        for item in value:
+            if isinstance(item, str):
+                match = _INCLUDE.fullmatch(item)
+                if match:
+                    relative = match.group(1)
+                    source = _safe_repo_path(repo_root, relative)
+                    entries = [
+                        line.strip()
+                        for line in source.read_text(encoding="utf-8").splitlines()
+                        if line.strip() and not line.lstrip().startswith("#")
+                    ]
+                    expanded.extend(entries)
+                    continue
+            expanded.append(_expand_includes(item, repo_root))
+        return expanded
+    if isinstance(value, str):
+        match = _INCLUDE.fullmatch(value)
+        if match:
+            source = _safe_repo_path(repo_root, match.group(1))
+            return [
+                line.strip()
+                for line in source.read_text(encoding="utf-8").splitlines()
+                if line.strip() and not line.lstrip().startswith("#")
+            ]
+        return value
+    return value
+
+
+def _expand_variables(value: Any, variables: dict[str, Any]) -> Any:
+    if isinstance(value, dict):
+        return {key: _expand_variables(item, variables) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_expand_variables(item, variables) for item in value]
+    if isinstance(value, str):
+        match = _VARIABLE.fullmatch(value)
+        if match:
+            name = match.group(1)
+            if name not in variables:
+                raise BuildError(f"Unresolved variable: {name}")
+            return variables[name]
+    return value
+
+
+def build_template(
+    repo_root: Path,
+    manifest: TemplateManifest,
+    supplied_variables: dict[str, Any] | None = None,
+) -> Any:
+    template_path = _safe_repo_path(repo_root, manifest.template)
+    try:
+        document = json.loads(template_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise BuildError(f"Template {manifest.id}: invalid JSON template: {exc}") from exc
+
+    variables = resolve_variables(manifest, supplied_variables or {})
+    document = _expand_includes(document, repo_root)
+    document = _expand_variables(document, variables)
+    validate_output(document, manifest)
+    return document
+
+
+def validate_output(document: Any, manifest: TemplateManifest) -> None:
+    if manifest.target == "xray" and not isinstance(document, (dict, list)):
+        raise ValidationError("Xray JSON output must be an object or array")
+
+    serialized = json.dumps(document, ensure_ascii=False)
+    if "@include:" in serialized:
+        raise ValidationError("Unexpanded @include marker remains in output")
+    if "__BALANCER_TAG__" in serialized or "${" in serialized:
+        raise ValidationError("Unresolved placeholder remains in output")
+
+    for required in manifest.required_paths:
+        current = document
+        try:
+            for part in required.split("."):
+                current = current[int(part)] if isinstance(current, list) else current[part]
+        except (KeyError, IndexError, TypeError, ValueError):
+            raise ValidationError(f"Required JSON path is missing: {required}") from None
+
+    tags = _collect_tags(document)
+    missing = sorted(set(manifest.required_tags) - tags)
+    if missing:
+        raise ValidationError(f"Required tag(s) missing from generated output: {', '.join(missing)}")
+
+
+def _collect_tags(value: Any) -> set[str]:
+    found: set[str] = set()
+    if isinstance(value, dict):
+        for key in ("tag", "outboundTag", "balancerTag", "inboundTag"):
+            candidate = value.get(key)
+            if isinstance(candidate, str):
+                found.add(candidate)
+            elif isinstance(candidate, list):
+                found.update(item for item in candidate if isinstance(item, str))
+        for child in value.values():
+            found.update(_collect_tags(child))
+    elif isinstance(value, list):
+        for child in value:
+            found.update(_collect_tags(child))
+    return found
