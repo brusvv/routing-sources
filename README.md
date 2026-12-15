@@ -28,7 +28,9 @@ routing-sources build-profile xray-foreign-single --var balancer_tag=foreign -o 
 routing-sources build-profile mihomo-foreign-single --var proxy_name=EXISTING_PROXY -o dist/bundles/mihomo
 routing-sources build-profile mihomo-foreign-single-inline --var proxy_name=EXISTING_PROXY -o dist/bundles/mihomo-inline
 routing-sources build-profile sing-box-foreign-single --var proxy_name=proxy -o dist/bundles/sing-box
+routing-sources build-profile sing-box-foreign-single-inline --var proxy_name=EXISTING_PROXY -o dist/bundles/sing-box-inline
 routing-sources build-profile stash-foreign-single --var proxy_name=EXISTING_PROXY -o dist/bundles/stash
+routing-sources build-profile stash-foreign-single-inline --var proxy_name=EXISTING_PROXY -o dist/bundles/stash-inline
 pytest
 ```
 
@@ -38,7 +40,7 @@ Use `-o path/to/file.json` to write one rendered artifact. For a complete client
 
 Each template has a versioned `manifest.json` that declares its target, output, source template, typed variables and validation requirements. `@include:path/to/list.txt` expands a source list. A complete JSON string value `${variable_name}` is replaced with a type-checked JSON value; arbitrary string interpolation is intentionally not supported.
 
-The current backends are Xray JSON, Mihomo YAML, Stash YAML and current sing-box JSON. Remnawave `MIHOMO` and `CLASH` response types both use the same Mihomo backend. Mihomo provides two feature presets: local rule-provider bundles and self-contained inline rules. Client application names remain separate profile metadata and can be associated with the preset required by that application. Legacy sing-box response formats are out of scope.
+The current backends are Xray JSON, Mihomo YAML, Stash YAML and current sing-box JSON. Modern Clash-branded apps that use Mihomo are served through Remnawave's `MIHOMO` response type; the separate legacy `CLASH` response type is out of scope. Mihomo, Stash and sing-box each provide a self-contained single-document preset as well as a local sidecar bundle for manual deployment. Client application names remain free-form profile metadata; the project does not hardcode a client list. Legacy sing-box response formats are out of scope.
 
 ## Important
 
