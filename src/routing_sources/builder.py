@@ -248,8 +248,8 @@ def _validate_policy_name(value: Any, source: str) -> str:
         or not value
         or len(value) > 128
         or "/" in value
-        or "\\\\" in value
-        or any(ord(char) < 32 or char in ",\\r\\n" for char in value)
+        or "\\" in value
+        or any(ord(char) < 32 or char in ",\r\n" for char in value)
     ):
         raise BuildError(f"Invalid policy/outbound name in {source}: {value!r}")
     return value
@@ -341,7 +341,12 @@ def _validate_outbound_name(outbound: str, source: str) -> str:
     # sing-box tags are opaque strings. Remnawave's default tag "→ Remnawave"
     # contains both a space and non-ASCII characters, so an ASCII token regex
     # would reject a legitimate dynamically injected outbound.
-    return _validate_policy_name(outbound, f"sing-box source transform {source}")
+    try:
+        return _validate_policy_name(outbound, f"sing-box source transform {source}")
+    except BuildError as exc:
+        raise BuildError(
+            f"Invalid outbound name in source transform {source}: {outbound!r}"
+        ) from exc
 
 
 def _singbox_headless_domain_rule(rules: list[SourceRule]) -> dict[str, list[str]]:
@@ -524,7 +529,7 @@ def serialize_document(document: Any, output_type: str) -> str:
             f": {_REMNAWAVE_INSERTION_SENTINEL}",
             ": # LEAVE THIS LINE!",
         )
-    return json.dumps(document, indent=2, ensure_ascii=False) + "\\n"
+    return json.dumps(document, indent=2, ensure_ascii=False) + "\n"
 
 
 def validate_output(document: Any, manifest: TemplateManifest) -> None:
