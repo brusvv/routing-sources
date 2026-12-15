@@ -332,7 +332,7 @@ CASES = [
         id="exact-tracker-does-not-match-arbitrary-subdomain",
     ),
     pytest.param(
-        "sub.rutracker.org", None, "proxy", "proxy-selected",
+        "sub.rutracker.ru", None, "proxy", "proxy-selected",
         id="proxy-selected-beats-broad-direct-local",
     ),
     pytest.param(
