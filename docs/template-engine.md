@@ -53,7 +53,7 @@ List and build complete client bundles:
 routing-sources profiles
 routing-sources build-profile mihomo-foreign-single --var proxy_name=EXISTING_PROXY -o dist/bundles/mihomo
 routing-sources build-profile sing-box-foreign-single --var proxy_name=proxy -o dist/bundles/sing-box
-routing-sources build-profile stash-foreign-single --var proxy_name=PROXY -o dist/bundles/stash
+routing-sources build-profile stash-foreign-single --var proxy_name=EXISTING_PROXY -o dist/bundles/stash
 ```
 
 A profile validates template references, target compatibility, required variable mappings and unique safe artifact paths before rendering. All artifacts are rendered before the CLI writes the bundle. Variables are passed only to the templates that declare them. Optional `remnawave_response_types` records the Remnawave response labels served by the profile; optional `client_agents` records arbitrary app/agent names for downstream display. The response types are metadata aliases, not separate targets, and client names are not interpreted as User-Agent regular expressions. Only the current `SINGBOX` response type is in scope; legacy sing-box subscription formats are intentionally excluded.
@@ -72,7 +72,7 @@ Add or rename entries in `client_agents` as needed. This metadata does not chang
 
 Write artifacts to stdout by default or use `-o path/to/output.json`.
 
-CI runs lint, tests and deterministic template catalog builds. Generated `dist/` artifacts are build outputs and should not be committed unless a release workflow explicitly requires them.
+CI runs lint, unit tests, deterministic bundle builds and pinned native validation for Xray, Mihomo and current sing-box. Validator versions and SHA-256 hashes are recorded in `ci/native-cores.json`. Stash YAML/rule-provider structure is covered by repository tests because the official Stash docs do not document a portable Linux config-check CLI. Generated `dist/` artifacts and downloaded `.native/` binaries are build outputs and should not be committed.
 
 ## Safety and scope
 
