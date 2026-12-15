@@ -73,21 +73,17 @@ def _read_include(repo_root: Path, relative: str) -> list[str]:
 
 def _expand_includes(value: Any, repo_root: Path, *, in_array: bool = False) -> Any:
     if isinstance(value, dict):
-        return {key: _expand_includes(item, repo_root) for key, item in value.items()}
+        return {
+            key: _expand_includes(item, repo_root, in_array=False)
+            for key, item in value.items()
+        }
     if isinstance(value, list):
         expanded: list[Any] = []
         for item in value:
             if isinstance(item, str):
                 match = _INCLUDE.fullmatch(item)
                 if match:
-                    relative = match.group(1)
-                    source = _safe_repo_path(repo_root, relative)
-                    entries = [
-                        line.strip()
-                        for line in source.read_text(encoding="utf-8").splitlines()
-                        if line.strip() and not line.lstrip().startswith("#")
-                    ]
-                    expanded.extend(entries)
+                    expanded.extend(_read_include(repo_root, match.group(1)))
                     continue
             expanded.append(_expand_includes(item, repo_root, in_array=True))
         return expanded
@@ -101,9 +97,7 @@ def _expand_includes(value: Any, repo_root: Path, *, in_array: bool = False) -> 
             return _read_include(repo_root, match.group(1))
         if value.startswith("@include:"):
             raise BuildError(f"Malformed source include marker: {value!r}")
-        return value
     return value
-
 
 def _expand_variables(value: Any, variables: dict[str, Any]) -> Any:
     if isinstance(value, dict):
