@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 
 import pytest
+import yaml
 
 from routing_sources.builder import build_template
 from routing_sources.errors import BuildError
@@ -170,6 +171,7 @@ def test_mihomo_yaml_template_builds_native_yaml():
     assert result["proxy-groups"][0]["proxies"] == ["MY_EXISTING_PROXY"]
     assert "RULE-SET,ads,REJECT" in result["rules"]
     assert "RULE-SET,proxy-selected,PROXY" in result["rules"]
+    assert "DOMAIN-REGEX,^(.+\\.)?tracker\\.,DIRECT" in result["rules"]
     assert result["rule-providers"]["ads"] == {
         "type": "file",
         "behavior": "classical",
