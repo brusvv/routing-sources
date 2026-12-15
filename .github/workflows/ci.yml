@@ -31,3 +31,4 @@ jobs:
           routing-sources --root . build xray-foreign-single --var balancer_tag=proxy
           routing-sources --root . build xray-foreign-single-settings
           routing-sources --root . build xray-foreign-single-dns
+          routing-sources --root . build mihomo-foreign-single
