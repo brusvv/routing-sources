@@ -23,5 +23,6 @@
   "remnawave_response_types": [
     "XRAY_JSON"
   ],
-  "client_agents": []
+  "client_agents": [],
+  "feature_preset": "xray-native-rules"
 }
