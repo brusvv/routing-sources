@@ -77,3 +77,58 @@ def test_settings_and_dns_templates_build():
     assert settings["domainStrategy"] == "IPIfNonMatch"
     assert len(dns["servers"]) == 3
     assert dns["servers"][0]["domains"]
+
+
+def test_include_marker_is_rejected_outside_array(tmp_path: Path):
+    template_root = tmp_path / "templates" / "xray"
+    template_root.mkdir(parents=True)
+    (tmp_path / "source.txt").write_text("bad.example", encoding="utf-8")
+    (template_root / "t.json").write_text(
+        json.dumps({"domain": "@include:source.txt"}), encoding="utf-8"
+    )
+    manifest_path = template_root / "manifest.json"
+    manifest_path.write_text(json.dumps({
+        "id": "include-object-test",
+        "version": 1,
+        "name": "Include Object Test",
+        "target": "xray",
+        "template": "templates/xray/t.json",
+        "output": "dist/t.json",
+        "variables": []
+    }), encoding="utf-8")
+    manifest = load_manifest(manifest_path)
+    with pytest.raises(BuildError, match="inside JSON arrays"):
+        build_template(tmp_path, manifest)
+
+
+def test_partial_variable_interpolation_is_rejected(tmp_path: Path):
+    template_root = tmp_path / "templates" / "xray"
+    template_root.mkdir(parents=True)
+    (template_root / "t.json").write_text(
+        json.dumps({"tag": "prefix-${tag}"}), encoding="utf-8"
+    )
+    manifest_path = template_root / "manifest.json"
+    manifest_path.write_text(json.dumps({
+        "id": "partial-var-test",
+        "version": 1,
+        "name": "Partial Variable Test",
+        "target": "xray",
+        "template": "templates/xray/t.json",
+        "output": "dist/t.json",
+        "variables": [{"name": "tag", "type": "string"}]
+    }), encoding="utf-8")
+    manifest = load_manifest(manifest_path)
+    with pytest.raises(BuildError, match="complete JSON string value"):
+        build_template(tmp_path, manifest, {"tag": "safe"})
+
+
+def test_cli_accepts_typed_variable_values():
+    from routing_sources.cli import _parse_variables, make_parser
+
+    parser = make_parser()
+    args = parser.parse_args([
+        "build", "example", "--var", "enabled=true", "--var", "count=3",
+        "--var", "label=foreign"
+    ])
+    values = _parse_variables(args)
+    assert values == {"enabled": True, "count": 3, "label": "foreign"}
