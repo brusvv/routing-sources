@@ -11,13 +11,12 @@ The Remnawave UI exposes `MIHOMO` and `CLASH` as separate subscription/response 
 | `CLASH` | `mihomo` | Shared backend | Uses the same Mihomo renderer and rule-provider artifact model; no separate `clash` backend or target. |
 | `SINGBOX` | `sing-box` | Implemented | Current sing-box JSON route actions and local source rule-sets; profile: `sing-box-foreign-single`. |
 | `STASH` | `stash` | Implemented | Native Stash YAML with local classical rule providers; profile: `stash-foreign-single`. |
-| `SINGBOX_LEGACY` | `sing-box-legacy` | Planned | Separate legacy sing-box schema only if its structure/semantics require a distinct serializer. |
 | `XRAY_BASE64` | n/a | Out of scope | Subscription transport containing share links, not a standalone routing configuration template. |
 
 ## Three separate concepts
 
 - **Target dialect:** the native configuration schema and serializer. `mihomo` is one target.
-- **Remnawave response type:** a subscription response label such as `MIHOMO` or `CLASH`. A profile may declare more than one response type.
+- **Remnawave response type:** a subscription response label such as `MIHOMO` or `CLASH`. A profile may declare more than one response type. This project supports the current `SINGBOX` response type only.
 - **Client agent:** an application name or operator-defined client alias. A profile may list arbitrary names in `client_agents`; the project does not hardcode a fixed application catalogue.
 
 Remnawave's default response rules show why these concepts should not be conflated: User-Agent conditions can route named Clash-family applications through the `MIHOMO` response type while a broader Clash condition can select `CLASH`. That is a response-selection decision, not a reason to maintain another rule compiler.
