@@ -1,0 +1,59 @@
+{
+  "version": "1",
+  "rules": [
+    {
+      "name": "Routing Sources Mihomo",
+      "description": "Use the Routing Sources inline-provider Mihomo template.",
+      "enabled": true,
+      "operator": "AND",
+      "conditions": [
+        {
+          "headerName": "user-agent",
+          "operator": "REGEX",
+          "value": "^(?:flclash|rabbit|flowvy|murge|mihomo|prizrak-box|koala-clash|clash(?:-verge|-nyanpasu|x meta|[-.]?meta))",
+          "caseSensitive": false
+        }
+      ],
+      "responseType": "MIHOMO",
+      "responseModifications": {
+        "subscriptionTemplate": "Routing Sources Mihomo"
+      }
+    },
+    {
+      "name": "Routing Sources Stash",
+      "description": "Use the Routing Sources native-rules Stash template.",
+      "enabled": true,
+      "operator": "AND",
+      "conditions": [
+        {
+          "headerName": "user-agent",
+          "operator": "REGEX",
+          "value": "^stash",
+          "caseSensitive": false
+        }
+      ],
+      "responseType": "STASH",
+      "responseModifications": {
+        "subscriptionTemplate": "Routing Sources Stash"
+      }
+    },
+    {
+      "name": "Routing Sources Sing-box",
+      "description": "Use the Routing Sources inline-route-rules sing-box template.",
+      "enabled": true,
+      "operator": "AND",
+      "conditions": [
+        {
+          "headerName": "user-agent",
+          "operator": "REGEX",
+          "value": "^sfa|sfi|sfm|sft|karing|singbox",
+          "caseSensitive": false
+        }
+      ],
+      "responseType": "SINGBOX",
+      "responseModifications": {
+        "subscriptionTemplate": "Routing Sources Sing-box"
+      }
+    }
+  ]
+}
