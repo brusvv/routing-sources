@@ -105,10 +105,13 @@ def main(argv: Sequence[str] | None = None) -> int:
 
         if args.command == "profiles":
             for _, profile in discover_profiles(root / "profiles", manifests):
+                response_types = ",".join(profile.remnawave_response_types) or "-"
                 print(
                     f"{profile.id:36} {profile.target:12} "
-                    f"v{profile.version}  {profile.name}"
+                    f"{response_types:20} v{profile.version}  {profile.name}"
                 )
+                if profile.client_agents:
+                    print(f"  clients: {', '.join(profile.client_agents)}")
             return 0
 
         variables = _parse_variables(args)
