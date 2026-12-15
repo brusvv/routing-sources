@@ -1,0 +1,2 @@
+payload:
+  - "@include:sources/domains/proxy-selected-new.txt|stash-classical-domain"
