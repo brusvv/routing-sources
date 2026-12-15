@@ -5,11 +5,10 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-
-import yaml
-
 from collections.abc import Sequence
 from pathlib import Path
+
+import yaml
 
 from .builder import build_template
 from .errors import RoutingSourcesError
@@ -27,7 +26,7 @@ def make_parser() -> argparse.ArgumentParser:
 
     commands.add_parser("list", help="List available versioned templates")
 
-    build = commands.add_parser("build", help="Build one template to JSON")
+    build = commands.add_parser("build", help="Build one template in its declared output format")
     build.add_argument("template_id")
     build.add_argument("-o", "--output", help="Output file (default: stdout)")
     build.add_argument("--var", action="append", default=[], metavar="NAME=VALUE")
@@ -73,7 +72,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 2
         variables = _parse_variables(args)
         result = build_template(root, selected, variables)
-        rendered = json.dumps(result, indent=2, ensure_ascii=False) + "\n"
+        if selected.output_type == "yaml":
+            rendered = yaml.safe_dump(result, allow_unicode=True, sort_keys=False)
+        else:
+            rendered = json.dumps(result, indent=2, ensure_ascii=False) + "\n"
         if args.output:
             output = Path(args.output).resolve()
             output.parent.mkdir(parents=True, exist_ok=True)
