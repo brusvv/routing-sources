@@ -1,0 +1,23 @@
+{
+  "route": {
+    "rules": [
+      {
+        "domain_suffix": [
+          "localhost",
+          "local",
+          "lan",
+          "home.arpa"
+        ],
+        "action": "route",
+        "outbound": "direct"
+      },
+      "@include:sources/domains/block-ads-telemetry-new.txt|singbox-domain-block",
+      "@include:sources/domains/bittorrent-trackers-new.txt|singbox-domain-direct",
+      "@include:sources/domains/proxy-selected-new.txt|singbox-domain-${proxy_name}",
+      "@include:sources/domains/direct-local-new.txt|singbox-domain-direct",
+      "@include:sources/ip/private-reserved.txt|singbox-ip-direct"
+    ],
+    "final": "${proxy_name}",
+    "auto_detect_interface": true
+  }
+}
