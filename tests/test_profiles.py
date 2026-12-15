@@ -32,6 +32,7 @@ def test_catalog_discovers_one_bundle_for_each_supported_target():
     assert {profile.id for _, profile in profiles} == {
         "xray-foreign-single",
         "mihomo-foreign-single",
+        "mihomo-foreign-single-inline",
         "sing-box-foreign-single",
         "stash-foreign-single",
     }
@@ -267,4 +268,50 @@ def test_profile_requires_uppercase_remnawave_response_type_ids(tmp_path: Path):
     profile_path.write_text(json.dumps(original), encoding="utf-8")
 
     with pytest.raises(ManifestError, match="uppercase response-type IDs"):
+        load_profile(profile_path, MANIFESTS)
+
+
+
+def test_mihomo_inline_profile_is_self_contained():
+    profile = get_profile("mihomo-foreign-single-inline")
+    artifacts = build_profile(
+        profile, MANIFESTS, ROOT, {"proxy_name": "MY_EXISTING_PROXY"}
+    )
+    by_path = {artifact.path: artifact.content for artifact in artifacts}
+
+    assert profile.target == "mihomo"
+    assert profile.feature_preset == "inline-rules"
+    assert profile.remnawave_response_types == ("MIHOMO", "CLASH")
+    assert len(artifacts) == 1
+    assert set(by_path) == {"config.yaml"}
+
+    config = yaml.safe_load(by_path["config.yaml"])
+    assert "rule-providers" not in config
+    assert config["proxy-groups"][0]["proxies"] == ["MY_EXISTING_PROXY"]
+    assert config["rules"][-1] == "MATCH,PROXY"
+    assert any(rule.startswith("DOMAIN-REGEX,") for rule in config["rules"])
+    assert any(rule.startswith("IP-CIDR6,") for rule in config["rules"])
+
+
+def test_mihomo_profiles_declare_distinct_file_and_inline_presets():
+    providers = get_profile("mihomo-foreign-single")
+    inline = get_profile("mihomo-foreign-single-inline")
+
+    assert providers.target == inline.target == "mihomo"
+    assert providers.feature_preset == "local-rule-providers"
+    assert inline.feature_preset == "inline-rules"
+    assert providers.remnawave_response_types == inline.remnawave_response_types
+
+
+def test_profile_rejects_invalid_feature_preset_id(tmp_path: Path):
+    original = json.loads(
+        (ROOT / "profiles" / "mihomo-foreign-single.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    original["feature_preset"] = "Inline Rules"
+    profile_path = tmp_path / "invalid-feature-preset.json"
+    profile_path.write_text(json.dumps(original), encoding="utf-8")
+
+    with pytest.raises(ManifestError, match="feature_preset"):
         load_profile(profile_path, MANIFESTS)
