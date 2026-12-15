@@ -113,5 +113,26 @@ The order matters: a modern Clash Verge Rev User-Agent matches the Mihomo rule b
 
 Two caveats for this repository:
 
-- Happ and v2rayNG currently fall through to `XRAY_BASE64` in the upstream default Response Rules; this repository's Xray target generates JSON and is not automatically suitable for those clients.
-- Hiddify also falls through to `XRAY_BASE64` in the current default rules despite using a sing-box-based app. Do not assign `SINGBOX` without verifying the actual Hiddify User-Agent and supported subscription format.
+- Happ and v2rayNG currently fall through to `XRAY_BASE64` in the upstream default Response Rules; this repository's Xray target generates `XRAY_JSON` fragments, not Base64 share-link output. To use the Xray JSON artifacts, the operator must deliberately configure a compatible earlier response rule and verify the resulting payload in the actual client. Hiddify also falls through to `XRAY_BASE64` by default; its official docs say the app can import Xray/V2Ray-style share-link subscriptions, but this repository does not generate that Base64 payload. The current Remnawave default subscription-page config includes the Hiddify URI in its `vpn4tv` Android TV guide block; the app itself has broader platform support.
+- Response-rule behavior can be customized in Remnawave. The table describes the upstream default snapshot, not an immutable requirement. The deeplink registry records the observed default rule per client and the source snapshot used for review.
+
+Source: [Remnawave default response rules](https://github.com/remnawave/templates/blob/main/remnawave-default/response-rules/srr-default-config.json).
+
+
+## Safety and UX
+
+- Treat the subscription URL as a bearer credential. A deep link contains it; never log it, commit a rendered link, paste it into public issue text or expose it in analytics.
+- Keep the action user-initiated. Do not auto-open a deep link on page load.
+- Do not use connection-control actions such as **connect**, **start** or **toggle** as subscription buttons. This registry is limited to profile import.
+- Some clients may import or activate a profile without a second confirmation. FlClashX documentation explicitly says its install-config link adds the profile immediately; test the UX and warning behavior on the exact client version.
+- Treat platform registration as app/version dependent. A registered scheme can fail if the app is absent, another app has claimed the scheme, or OS registration is broken. In particular, `clash://` is shared by several clients; its handler is not guaranteed to be Clash Verge Rev.
+- Keep a visible copy-subscription-link fallback for every app-specific deep link.
+- Do not assume a deeplink response format from the URI scheme name. Configure Remnawave Response Rules separately.
+
+## Deferred / not promoted
+
+The registry leaves Shadowrocket, Streisand, Koala Clash, Clash Meta Android and Clash Mi as deferred candidates. Their entries appear in one or more Remnawave template/config snapshots, but this pass did not establish a stable, current first-party URI contract (or exact core/response mapping) for the app/version. They should be added only after checking the app’s own docs or source and testing an actual import.
+
+## Validation boundary
+
+Repository tests validate registry shape, placeholder compatibility and the separation between URI schemes and Remnawave response types. They do not launch native apps. Final validation still requires real devices/VMs, a live test subscription URL and current client versions.
