@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "architecture": "linux-amd64",
+  "validators": {
+    "xray": {
+      "version": "26.11.9",
+      "release": "https://github.com/XTLS/Xray-core/releases/tag/v26.11.9",
+      "asset": "https://github.com/XTLS/Xray-core/releases/download/v26.11.9/Xray-linux-64.zip",
+      "sha256": "b651f7e1d9966ee2c1b1ee1bf8b52c72771824d3065dce96bbc8bcc19ed95f82"
+    },
+    "mihomo": {
+      "version": "1.19.35",
+      "release": "https://github.com/MetaCubeX/mihomo/releases/tag/v1.19.35",
+      "asset": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.35/mihomo-linux-amd64-compatible-v1.19.35.gz",
+      "sha256": "798912cbd19709af3851cfa774870c60750f6475d78dbf3379b56c68cd81ed6f"
+    },
+    "sing_box": {
+      "version": "1.14.9",
+      "release": "https://github.com/SagerNet/sing-box/releases/tag/v1.14.9",
+      "asset": "https://github.com/SagerNet/sing-box/releases/download/v1.14.9/sing-box-1.14.9-linux-amd64.tar.gz",
+      "sha256": "24cadd90f6907ea0c5786a7dd61a3bfc1aa6b6fd0c4455fcf8737b57f6018f33"
+    }
+  }
+}
