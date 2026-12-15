@@ -93,6 +93,17 @@ def _read_include(repo_root: Path, relative: str, transform: str | None = None) 
     if transform == "xray-ip":
         return [rule.as_xray_ip() for rule in parse_ip_source(raw_text, relative)]
 
+    if transform == "stash-classical-domain":
+        return [
+            _stash_classical_domain_rule(rule)
+            for rule in parse_domain_source(raw_text, relative)
+        ]
+    if transform == "stash-classical-ip":
+        return [
+            _stash_classical_ip_rule(rule)
+            for rule in parse_ip_source(raw_text, relative)
+        ]
+
     if transform == "mihomo-classical-domain":
         return [
             _mihomo_domain_rule_entry(rule)
@@ -138,6 +149,28 @@ def _read_include(repo_root: Path, relative: str, transform: str | None = None) 
         outbound = transform.removeprefix("singbox-ip-")
         return _singbox_ip_records(parse_ip_source(raw_text, relative), outbound, relative)
     raise BuildError(f"Unsupported source transform: {transform}")
+
+
+def _stash_classical_domain_rule(rule: SourceRule) -> str:
+    """Serialize a canonical domain matcher for Stash classical providers."""
+    rule_types = {
+        Matcher.DOMAIN_SUFFIX: "DOMAIN-SUFFIX",
+        Matcher.DOMAIN: "DOMAIN",
+        Matcher.DOMAIN_REGEX: "DOMAIN-REGEX",
+    }
+    try:
+        rule_type = rule_types[rule.matcher]
+    except KeyError as exc:
+        raise BuildError(
+            f"Unsupported Stash domain matcher at {rule.location}: {rule.matcher.value}"
+        ) from exc
+    return f"{rule_type},{rule.value}"
+
+
+def _stash_classical_ip_rule(rule: SourceRule) -> str:
+    """Serialize an IPv4/IPv6 CIDR for Stash classical providers."""
+    rule_type = "IP-CIDR" if ":" not in rule.as_cidr() else "IP-CIDR6"
+    return f"{rule_type},{rule.as_cidr()}"
 
 
 def _mihomo_domain_rule_entry(rule: SourceRule) -> str:
