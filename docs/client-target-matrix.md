@@ -39,7 +39,7 @@ Remnawave's response rules are evaluated in order and stop at the first matching
 | sing-box | `local-source-rule-sets` | Config plus five local source-format JSON rule sets. | Consumer must install all rule-set files at the configured paths. | `sing-box-foreign-single` |
 | sing-box | `inline-route-rules` | One JSON document with native action-based rules. | Current sing-box route-rule schema. | `sing-box-foreign-single-inline` |
 | Stash | `local-rule-providers` | Config plus five local classical YAML provider files. | Consumer must install files inside Stash's managed resource directory. | `stash-foreign-single` |
-| Stash | `inline-rule-providers` | One YAML document with five `type: inline` classical providers. | Stash inline rule sets require iOS/tvOS 3.6+ or macOS 4.3+. | `stash-foreign-single-inline` |
+| Stash | `inline-rules` | One YAML document with native `DOMAIN-*` / `IP-CIDR*` rules and policy actions. | Uses Stash's ordinary rule list; no inline rule-provider feature required. | `stash-foreign-single-inline` |
 
 For normal Remnawave subscription responses, prefer the `single-document` profiles. Sidecar bundles are retained for manual filesystem deployments and for consumers that explicitly materialize provider files. A multi-file build profile does not mean Remnawave will attach those files to a subscription response.
 
