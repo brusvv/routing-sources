@@ -14,6 +14,19 @@ The important distinction is that many apps branded as “Clash” use the Mihom
 | `XRAY_BASE64` | n/a | Out of scope | Subscription transport containing share links, not a standalone routing configuration template. |
 | `SINGBOX_LEGACY` | n/a | Out of scope | No legacy sing-box response mode is planned. |
 
+## Remnawave-native subscription templates
+
+The repository provides separate profiles that preserve Remnawave's server-injection contract. These are the recommended profiles when uploading a generated document into Remnawave's Templates section.
+
+| Remnawave response type | Profile | Panel integration contract |
+| --- | --- | --- |
+| XRAY_JSON | xray-remnawave-foreign-single | Uses root remnawave.addVirtualHostAsOutbound; requires Remnawave 2.6.3+. |
+| MIHOMO | mihomo-remnawave-foreign-single | Preserves root and proxy-group LEAVE THIS LINE markers; uses inline rule providers. |
+| STASH | stash-remnawave-foreign-single | Preserves root and proxy-group LEAVE THIS LINE markers; emits native Stash rules. |
+| SINGBOX | sing-box-remnawave-foreign-single | Preserves selector outbound outbounds: null for panel injection. |
+
+To use a custom template, select its name with responseModifications.subscriptionTemplate in the matching ordered Response Rule. See the Remnawave integration instructions and example Response Rule fragment.
+
 ## Three separate concepts
 
 - **Target dialect:** the native configuration schema and serializer. `mihomo` is one target.
