@@ -1,0 +1,14 @@
+{
+  "id": "mihomo-provider-proxy-selected",
+  "version": 1,
+  "name": "Mihomo Selected proxy domains Rule Provider",
+  "description": "Local classical rule-provider payload generated from sources/domains/proxy-selected-new.txt.",
+  "target": "mihomo",
+  "output_type": "yaml",
+  "template": "templates/mihomo/foreign-single/providers/proxy-selected.template.yaml",
+  "output": "dist/mihomo/foreign-single/rules/proxy-selected.yaml",
+  "variables": [],
+  "required_paths": [
+    "payload"
+  ]
+}
