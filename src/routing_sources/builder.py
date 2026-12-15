@@ -93,6 +93,17 @@ def _read_include(repo_root: Path, relative: str, transform: str | None = None) 
     if transform == "xray-ip":
         return [rule.as_xray_ip() for rule in parse_ip_source(raw_text, relative)]
 
+    if transform == "mihomo-classical-domain":
+        return [
+            _mihomo_domain_rule_entry(rule)
+            for rule in parse_domain_source(raw_text, relative)
+        ]
+    if transform == "mihomo-classical-ip":
+        return [
+            _mihomo_ip_rule_entry(rule)
+            for rule in parse_ip_source(raw_text, relative)
+        ]
+
     if transform.startswith("mihomo-rule-"):
         policy = transform.removeprefix("mihomo-rule-").upper()
         if policy not in {"DIRECT", "REJECT", "PROXY"}:
@@ -109,6 +120,15 @@ def _read_include(repo_root: Path, relative: str, transform: str | None = None) 
             _mihomo_ip_rule_record(rule, policy)
             for rule in parse_ip_source(raw_text, relative)
         ]
+    if transform == "singbox-source-domain":
+        rules = parse_domain_source(raw_text, relative)
+        record = _singbox_headless_domain_rule(rules)
+        return [record] if record else []
+    if transform == "singbox-source-ip":
+        rules = parse_ip_source(raw_text, relative)
+        record = _singbox_headless_ip_rule(rules)
+        return [record] if record else []
+
     if transform.startswith("singbox-domain-"):
         outbound = transform.removeprefix("singbox-domain-")
         return _singbox_domain_records(
@@ -118,6 +138,26 @@ def _read_include(repo_root: Path, relative: str, transform: str | None = None) 
         outbound = transform.removeprefix("singbox-ip-")
         return _singbox_ip_records(parse_ip_source(raw_text, relative), outbound, relative)
     raise BuildError(f"Unsupported source transform: {transform}")
+
+
+def _mihomo_domain_rule_entry(rule: SourceRule) -> str:
+    rule_types = {
+        Matcher.DOMAIN_SUFFIX: "DOMAIN-SUFFIX",
+        Matcher.DOMAIN: "DOMAIN",
+        Matcher.DOMAIN_REGEX: "DOMAIN-REGEX",
+    }
+    try:
+        rule_type = rule_types[rule.matcher]
+    except KeyError as exc:
+        raise BuildError(
+            f"Unsupported Mihomo domain matcher at {rule.location}: {rule.matcher.value}"
+        ) from exc
+    return f"{rule_type},{rule.value}"
+
+
+def _mihomo_ip_rule_entry(rule: SourceRule) -> str:
+    rule_type = "IP-CIDR" if ":" not in rule.as_cidr() else "IP-CIDR6"
+    return f"{rule_type},{rule.as_cidr()}"
 
 
 def _mihomo_domain_rule(rule: SourceRule, policy: str) -> str:
@@ -154,6 +194,33 @@ def _validate_outbound_name(outbound: str, source: str) -> str:
     if not re.fullmatch(r"[A-Za-z0-9_.-]{1,64}", outbound):
         raise BuildError(f"Invalid outbound name in source transform {source}: {outbound!r}")
     return outbound
+
+
+def _singbox_headless_domain_rule(rules: list[SourceRule]) -> dict[str, list[str]]:
+    """Serialize source matchers without attaching a route action or outbound."""
+    fields: dict[str, list[str]] = {
+        "domain_suffix": [],
+        "domain": [],
+        "domain_regex": [],
+    }
+    field_by_matcher = {
+        Matcher.DOMAIN_SUFFIX: "domain_suffix",
+        Matcher.DOMAIN: "domain",
+        Matcher.DOMAIN_REGEX: "domain_regex",
+    }
+    for rule in rules:
+        field = field_by_matcher.get(rule.matcher)
+        if field is None:
+            raise BuildError(
+                f"Unsupported sing-box domain matcher at {rule.location}: "
+                f"{rule.matcher.value}"
+            )
+        fields[field].append(rule.value)
+    return {key: values for key, values in fields.items() if values}
+
+
+def _singbox_headless_ip_rule(rules: list[SourceRule]) -> dict[str, list[str]]:
+    return {"ip_cidr": [rule.as_cidr() for rule in rules]} if rules else {}
 
 
 def _singbox_domain_records(
