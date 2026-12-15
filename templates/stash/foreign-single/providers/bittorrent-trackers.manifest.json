@@ -1,0 +1,14 @@
+{
+  "id": "stash-provider-bittorrent-trackers",
+  "version": 1,
+  "name": "Stash bittorrent trackers Rule Provider",
+  "description": "Local Stash classical YAML provider generated from sources/domains/bittorrent-trackers-new.txt.",
+  "target": "stash",
+  "output_type": "yaml",
+  "template": "templates/stash/foreign-single/providers/bittorrent-trackers.template.yaml",
+  "output": "dist/stash/foreign-single/rules/bittorrent-trackers.yaml",
+  "variables": [],
+  "required_paths": [
+    "payload"
+  ]
+}
