@@ -540,3 +540,61 @@ def test_remnawave_response_rule_fragment_does_not_replace_browser_or_fallback()
         "subscriptionTemplate" in rule.get("responseModifications", {})
         for rule in fragment["rules"]
     )
+
+
+
+def test_remnawave_template_catalog_matches_profiles_manifests_and_response_rules():
+    catalog_path = ROOT / "integrations" / "remnawave" / "template-catalog.json"
+    catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+    entries = catalog["templates"]
+
+    assert catalog["schema_version"] == 1
+    assert {entry["id"] for entry in entries} == {
+        "mihomo-remnawave-foreign-single",
+        "stash-remnawave-foreign-single",
+        "sing-box-remnawave-foreign-single",
+        "xray-remnawave-foreign-single",
+    }
+
+    fragment = json.loads(
+        (
+            ROOT / "integrations" / "remnawave"
+            / "response-rules-foreign-single.fragment.json"
+        ).read_text(encoding="utf-8")
+    )
+    response_template_names = {
+        rule["responseType"]: rule["responseModifications"]["subscriptionTemplate"]
+        for rule in fragment["rules"]
+    }
+
+    for entry in entries:
+        profile = json.loads((ROOT / entry["profile"]).read_text(encoding="utf-8"))
+        manifest = json.loads((ROOT / entry["manifest"]).read_text(encoding="utf-8"))
+        template = (ROOT / entry["template"]).read_text(encoding="utf-8")
+
+        assert entry["id"] == profile["id"] == manifest["id"]
+        assert entry["display_name"] == profile["name"]
+        assert entry["target"] == profile["target"] == manifest["target"]
+        assert entry["response_type"] in profile["remnawave_response_types"]
+        assert profile["delivery_mode"] == "single-document"
+        assert profile["artifacts"][0]["template_id"] == manifest["id"]
+        assert profile["artifacts"][0]["path"] == entry["built_artifact"]
+        assert entry["response_type"] in {"XRAY_JSON", "MIHOMO", "STASH", "SINGBOX"}
+        assert entry["native_validation"] in {
+            "mihomo", "sing-box", "xray", "structural-only"
+        }
+
+        for insertion in entry["insertion_points"]:
+            if insertion["kind"] == "yaml-comment-marker":
+                assert insertion["marker"] in template
+            elif insertion["kind"] == "json-null-placeholder":
+                assert insertion["value"] is None
+            elif insertion["kind"] == "json-directive":
+                assert insertion["value"] is True
+
+        if entry["response_type"] in response_template_names:
+            assert response_template_names[entry["response_type"]] == entry["display_name"]
+
+    assert catalog["validation"]["ci_simulates_panel_injection"] is True
+    assert catalog["validation"]["real_panel_staging_test"] is False
+    assert "XRAY_JSON" not in catalog["response_rule_fragment"]["selects_templates_for"]
