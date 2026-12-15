@@ -30,6 +30,10 @@ Last updated: 2026-12-15
 - [x] Distinguished URI schemes from Remnawave response types (for example `clash://` imports a Mihomo profile and does not imply legacy `CLASH`).
 - [x] Documented the current Remnawave subscription-page formatter and its lack of percent-encoded placeholders; recorded the upstream type-package + frontend change proposal.
 - [x] Added `routing-sources deeplinks` with platform/status filtering and JSON output; templates remain placeholders and never contain user subscription secrets.
+- [x] Added Remnawave-native single-document profiles for MIHOMO, STASH, SINGBOX and XRAY_JSON, keeping the panel's proxy/outbound injection markers intact.
+- [x] Added a Response Rule fragment to select the named templates via responseModifications.subscriptionTemplate.
+- [x] Added CI fixtures that simulate Remnawave proxy injection and run pinned native validators for Mihomo, sing-box and Xray.
+
 
 
 ## Known validation limits
@@ -42,11 +46,11 @@ Last updated: 2026-12-15
 
 ## Next work
 
-1. **Remnawave deeplink enablement:** propose/coordinate the encoded placeholder extension in `remnawave/backend` and `remnawave/subscription-page`; test in real browser/device environments. Keep copy-link/QR fallbacks and never auto-open links.
-2. **Client capability evidence:** add an operator-editable compatibility record only when a specific app and version has actually been tested. Record supported response type, inline-provider behavior, regex support and IPv6 CIDR support. Keep the names free-form.
-3. **Response-template integration fixtures:** add tests against actual Remnawave template placeholders and response formats for `MIHOMO`, `SINGBOX` and `STASH`; distinguish template syntax from the rendered core-native config.
-4. **Remote-provider option:** only add it once a stable hosting/release contract exists. Mihomo and Stash can load HTTP rule sets, but this repository must not invent a URL or assume files are hosted.
+1. **Real Remnawave staging test:** create the four named templates in a test panel, attach the Response Rule fragment, and compare the panel-rendered output to the CI-injected fixtures. This is the remaining proof of the backend's actual insertion behavior.
+2. **Remnawave deeplink enablement:** propose/coordinate the encoded placeholder extension in remnawave/backend and remnawave/subscription-page; test in real browser/device environments. Keep copy-link/QR fallbacks and never auto-open links.
+3. **Client capability evidence:** add a client/version capability record only after actual app/version tests; include response type, deeplink import behavior, regex support and IPv6 CIDR support.
+4. **Remote-provider option:** only add it once a stable hosting/release contract exists. Do not invent a URL or assume files are hosted.
 5. **Native Stash validation:** revisit if a documented and automatable upstream validator becomes available.
-6. **Runtime route probes:** add opt-in integration checks using local stub services once they can be run without external network access or live proxy credentials.
+6. **Runtime route probes:** add opt-in integration checks using local stub services.
 
 Do not add legacy Clash or legacy sing-box targets as a shortcut for client compatibility. Extend an existing target's tested feature presets instead.
