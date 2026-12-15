@@ -1,0 +1,114 @@
+import json
+from pathlib import Path
+
+import pytest
+import yaml
+
+from routing_sources.errors import BuildError, ManifestError
+from routing_sources.manifest import discover_manifests
+from routing_sources.profiles import build_profile, discover_profiles, load_profile
+
+
+ROOT = Path(__file__).resolve().parents[1]
+MANIFESTS = {
+    manifest.id: manifest
+    for _, manifest in discover_manifests(ROOT / "templates")
+}
+
+
+def get_profile(profile_id):
+    return next(
+        profile
+        for _, profile in discover_profiles(ROOT / "profiles", MANIFESTS)
+        if profile.id == profile_id
+    )
+
+
+def test_catalog_discovers_one_bundle_for_each_supported_target():
+    profiles = discover_profiles(ROOT / "profiles", MANIFESTS)
+
+    assert {profile.target for _, profile in profiles} == {"xray", "mihomo", "sing-box"}
+    assert {profile.id for _, profile in profiles} == {
+        "xray-foreign-single",
+        "mihomo-foreign-single",
+        "sing-box-foreign-single",
+    }
+
+
+def test_mihomo_bundle_builds_config_and_all_five_rule_providers():
+    profile = get_profile("mihomo-foreign-single")
+    artifacts = build_profile(
+        profile, MANIFESTS, ROOT, {"proxy_name": "MY_EXISTING_PROXY"}
+    )
+    by_path = {artifact.path: artifact.content for artifact in artifacts}
+
+    assert len(artifacts) == 6
+    config = yaml.safe_load(by_path["config.yaml"])
+    assert config["proxy-groups"][0]["proxies"] == ["MY_EXISTING_PROXY"]
+    assert set(config["rule-providers"]) == {
+        "ads",
+        "bittorrent-trackers",
+        "proxy-selected",
+        "direct-local",
+        "private-reserved",
+    }
+    assert yaml.safe_load(by_path["rules/ads.yaml"])["payload"]
+
+
+def test_sing_box_bundle_builds_config_and_all_five_rule_sets():
+    profile = get_profile("sing-box-foreign-single")
+    artifacts = build_profile(profile, MANIFESTS, ROOT, {"proxy_name": "MY_PROXY"})
+    by_path = {artifact.path: artifact.content for artifact in artifacts}
+
+    assert len(artifacts) == 6
+    config = json.loads(by_path["config.json"])
+    assert config["route"]["final"] == "MY_PROXY"
+    proxy_rule = next(
+        rule for rule in config["route"]["rules"]
+        if rule.get("rule_set") == ["proxy-selected"]
+    )
+    assert proxy_rule["outbound"] == "MY_PROXY"
+    assert len(config["route"]["rule_set"]) == 5
+    assert json.loads(by_path["rules/ads.json"])["version"] == 1
+
+
+def test_xray_bundle_builds_routing_settings_and_dns():
+    profile = get_profile("xray-foreign-single")
+    artifacts = build_profile(profile, MANIFESTS, ROOT, {"balancer_tag": "foreign"})
+    by_path = {artifact.path: artifact.content for artifact in artifacts}
+
+    assert set(by_path) == {
+        "routing/rules.json",
+        "routing/settings.json",
+        "dns/config.json",
+    }
+    assert json.loads(by_path["routing/rules.json"])[-1]["balancerTag"] == "foreign"
+
+
+def test_profile_rejects_unknown_variable_before_build():
+    profile = get_profile("mihomo-foreign-single")
+
+    with pytest.raises(BuildError, match="Unknown profile variable"):
+        build_profile(profile, MANIFESTS, ROOT, {"proxy_name": "proxy", "typo": "bad"})
+
+
+@pytest.mark.parametrize("unsafe_path", ["../outside.json", "/tmp/outside.json", "C:/outside.json", "."])
+def test_profile_rejects_unsafe_artifact_paths(tmp_path: Path, unsafe_path: str):
+    profile_path = tmp_path / "profile.json"
+    profile_path.write_text(
+        json.dumps({
+            "id": "unsafe-profile",
+            "version": 1,
+            "name": "Unsafe",
+            "target": "mihomo",
+            "artifacts": [{
+                "template_id": "mihomo-foreign-single",
+                "path": unsafe_path,
+                "variables": ["proxy_name"],
+            }],
+        }),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ManifestError, match="unsafe artifact path"):
+        load_profile(profile_path, MANIFESTS)
