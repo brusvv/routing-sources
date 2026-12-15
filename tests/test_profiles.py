@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+from routing_sources.cli import main
 from routing_sources.errors import BuildError, ManifestError
 from routing_sources.manifest import discover_manifests
 from routing_sources.profiles import build_profile, discover_profiles, load_profile
@@ -111,4 +112,51 @@ def test_profile_rejects_unsafe_artifact_paths(tmp_path: Path, unsafe_path: str)
     )
 
     with pytest.raises(ManifestError, match="unsafe artifact path"):
+        load_profile(profile_path, MANIFESTS)
+
+
+
+def test_cli_build_profile_writes_complete_bundle(tmp_path: Path):
+    output = tmp_path / "mihomo-bundle"
+    result = main([
+        "--root",
+        str(ROOT),
+        "build-profile",
+        "mihomo-foreign-single",
+        "--var",
+        "proxy_name=MY_PROXY",
+        "-o",
+        str(output),
+    ])
+
+    assert result == 0
+    assert (output / "config.yaml").is_file()
+    assert (output / "rules" / "ads.yaml").is_file()
+    assert (output / "rules" / "private-reserved.yaml").is_file()
+
+
+def test_profile_rejects_file_directory_path_collisions(tmp_path: Path):
+    profile_path = tmp_path / "profile.json"
+    profile_path.write_text(
+        json.dumps({
+            "id": "collision-profile",
+            "version": 1,
+            "name": "Collision",
+            "target": "mihomo",
+            "artifacts": [
+                {
+                    "template_id": "mihomo-foreign-single",
+                    "path": "bundle",
+                    "variables": ["proxy_name"],
+                },
+                {
+                    "template_id": "mihomo-provider-ads",
+                    "path": "bundle/ads.yaml",
+                },
+            ],
+        }),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ManifestError, match="conflicting artifact path"):
         load_profile(profile_path, MANIFESTS)
