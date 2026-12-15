@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from routing_sources.builder import build_template
-from routing_sources.errors import BuildError, ValidationError
+from routing_sources.errors import BuildError
 from routing_sources.manifest import discover_manifests, load_manifest
 
 
