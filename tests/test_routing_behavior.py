@@ -260,19 +260,16 @@ def _evaluate_sing_box(
             if matched:
                 return Decision("direct", "inline-direct")
         if "rule_set" in rule:
-            matched_tag = next(
-                (
-                    tag for tag in rule["rule_set"]
-                    if tag not in rule_sets
-                    or any(
-                        _headless_rule_match(
-                            item, domain=domain, address=address
-                        )
-                        for item in rule_sets[tag]
-                    )
-                ),
-                None,
-            )
+            matched_tag = None
+            for tag in rule["rule_set"]:
+                if tag not in rule_sets:
+                    raise AssertionError(f"Missing generated sing-box rule-set: {tag}")
+                if any(
+                    _headless_rule_match(item, domain=domain, address=address)
+                    for item in rule_sets[tag]
+                ):
+                    matched_tag = tag
+                    break
             if matched_tag is None:
                 continue
             action = rule["action"]
