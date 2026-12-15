@@ -212,6 +212,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 ("template-catalog.json", "template-catalog.json"),
                 ("deeplink-registry.json", "deeplink-registry.json"),
                 ("README.md", "remnawave-integration.md"),
+                ("STAGING-CHECKLIST.md", "staging-verification-checklist.md"),
             ]
             for output_name, source_name in packaged_files:
                 source = integration_dir / source_name
