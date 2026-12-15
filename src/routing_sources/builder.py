@@ -110,6 +110,19 @@ def _read_include(
             for rule in parse_ip_source(raw_text, relative)
         ]
 
+    if transform.startswith("stash-rule-"):
+        policy = _stash_policy(transform.removeprefix("stash-rule-"), transform)
+        return [
+            _stash_domain_route_rule(rule, policy)
+            for rule in parse_domain_source(raw_text, relative)
+        ]
+    if transform.startswith("stash-ip-"):
+        policy = _stash_policy(transform.removeprefix("stash-ip-"), transform)
+        return [
+            _stash_ip_route_rule(rule, policy)
+            for rule in parse_ip_source(raw_text, relative)
+        ]
+
     if transform == "mihomo-classical-domain":
         return [
             _mihomo_domain_rule_entry(rule)
@@ -205,6 +218,38 @@ def _stash_classical_ip_rule(rule: SourceRule) -> str:
     """Serialize an IPv4/IPv6 CIDR for Stash classical providers."""
     rule_type = "IP-CIDR" if ":" not in rule.as_cidr() else "IP-CIDR6"
     return f"{rule_type},{rule.as_cidr()}"
+
+
+def _stash_policy(value: str, transform: str) -> str:
+    policies = {
+        "direct": "DIRECT",
+        "reject": "REJECT",
+        "proxy": "PROXY",
+    }
+    try:
+        return policies[value]
+    except KeyError as exc:
+        raise BuildError(f"Unsupported Stash policy transform: {transform}") from exc
+
+
+def _stash_domain_route_rule(rule: SourceRule, policy: str) -> str:
+    rule_types = {
+        Matcher.DOMAIN_SUFFIX: "DOMAIN-SUFFIX",
+        Matcher.DOMAIN: "DOMAIN",
+        Matcher.DOMAIN_REGEX: "DOMAIN-REGEX",
+    }
+    try:
+        rule_type = rule_types[rule.matcher]
+    except KeyError as exc:
+        raise BuildError(
+            f"Unsupported Stash domain matcher at {rule.location}: {rule.matcher.value}"
+        ) from exc
+    return f"{rule_type},{rule.value},{policy}"
+
+
+def _stash_ip_route_rule(rule: SourceRule, policy: str) -> str:
+    rule_type = "IP-CIDR" if ":" not in rule.as_cidr() else "IP-CIDR6"
+    return f"{rule_type},{rule.as_cidr()},{policy}"
 
 
 def _mihomo_domain_rule_entry(rule: SourceRule) -> str:
