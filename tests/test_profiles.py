@@ -598,6 +598,21 @@ def test_remnawave_template_catalog_matches_profiles_manifests_and_response_rule
     assert catalog["validation"]["ci_simulates_panel_injection"] is True
     assert catalog["validation"]["real_panel_staging_test"] is False
     assert "XRAY_JSON" not in catalog["response_rule_fragment"]["selects_templates_for"]
+    xray_rule = catalog["xray_json_response_rule"]
+    assert xray_rule["response_type"] == "XRAY_JSON"
+    assert xray_rule["included_in_generic_response_rule_fragment"] is False
+    assert xray_rule["required_response_modifications"] == {
+        "subscriptionTemplate": "Xray Remnawave Foreign Single",
+        "ignoreHostXrayJsonTemplate": True,
+    }
+    assert "one rendered config object per resolved host" in xray_rule["output_shape"]
+
+    lookup = catalog["template_lookup_contract"]
+    assert lookup["key"] == ["templateType", "name"]
+    assert lookup["matching"] == "exact"
+    assert lookup["fallback"] == (
+        "Default template for the selected response type when the requested template name is not found"
+    )
 
 
 
