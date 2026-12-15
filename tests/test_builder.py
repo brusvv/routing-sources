@@ -171,7 +171,7 @@ def test_mihomo_yaml_template_builds_native_yaml():
     assert result["proxy-groups"][0]["proxies"] == ["MY_EXISTING_PROXY"]
     assert "RULE-SET,ads,REJECT" in result["rules"]
     assert "RULE-SET,proxy-selected,PROXY" in result["rules"]
-    assert "DOMAIN-REGEX,^(.+\\.)?tracker\\.,DIRECT" in result["rules"]
+    assert not any(rule.startswith("DOMAIN-REGEX,") for rule in result["rules"])
     assert result["rule-providers"]["ads"] == {
         "type": "file",
         "behavior": "classical",
@@ -252,3 +252,19 @@ def test_stash_provider_payload_supports_regex_and_ipv6():
     assert any(rule.startswith("DOMAIN-REGEX,") for rule in trackers["payload"])
     assert any(rule.startswith("IP-CIDR6,") for rule in private["payload"])
     assert all(rule.count(",") == 1 for rule in trackers["payload"])
+
+
+
+def test_tracker_regex_source_uses_single_regex_escapes():
+    from routing_sources.rules import parse_domain_source
+
+    source = (ROOT / "sources" / "domains" / "bittorrent-trackers-new.txt").read_text(
+        encoding="utf-8"
+    )
+    rules = parse_domain_source(source, "bittorrent-trackers-new.txt")
+    values = [rule.value for rule in rules if rule.matcher.value == "domain_regex"]
+
+    assert values == [
+        r"^bt[0-9]*\.t-ru\.org$",
+        r"^bt[0-9]*\.nnm-club\.[a-z]+$",
+    ]
