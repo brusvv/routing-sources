@@ -54,6 +54,16 @@ Feature presets keep the target dialect stable while changing how rule data is p
 
 Both presets compile the same sources and must produce the same route decisions. Assign operator-defined `client_agents` names to the profile matching the capabilities of the actual app/version; the project does not assume that every app with “Clash” in its name has identical sidecar-file support.
 
+### Remnawave-native templates
+
+For Remnawave panel deployment, use the separate remnawave-specific profiles rather than the standalone configs. They preserve the panel's special injection points:
+
+- Mihomo and Stash YAML comments LEAVE THIS LINE are preserved during YAML parse/render.
+- sing-box keeps the selector's outbounds: null injection point.
+- Xray JSON uses the root remnawave.addVirtualHostAsOutbound directive (Remnawave 2.6.3+).
+
+The output remains one subscription template document. The panel adds user-specific proxies/outbounds when it renders a subscription. Custom named templates are selected through the ordered Response Rules responseModifications.subscriptionTemplate field; the core response type must still match the app. See the Remnawave-native integration guide.
+
 Profiles declare a `delivery_mode`:
 
 - `single-document`: exactly one generated configuration document. Suitable for a Remnawave subscription response body, subject to the target template's expected placeholders and surrounding settings.
