@@ -195,6 +195,11 @@ def test_default_response_rule_mapping_is_explicit_and_never_uses_legacy_aliases
     assert clients["karing"]["default_response_rule"] == "Sing-box clients"
     assert clients["happ"]["response_type"] == "XRAY_BASE64"
     assert clients["happ"]["default_response_rule"] == "Fallback Base64"
+    assert clients["hiddify"]["response_type"] == "XRAY_BASE64"
+    assert clients["hiddify"]["default_response_rule"] == "Fallback Base64"
+    assert clients["hiddify"]["deeplink_template"] == (
+        "hiddify://import/{{SUBSCRIPTION_LINK}}"
+    )
     assert clients["v2rayng"]["response_type"] == "XRAY_BASE64"
     assert clients["v2rayng"]["default_response_rule"] == "Fallback Base64"
     assert all(
