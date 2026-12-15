@@ -5,6 +5,8 @@ import re
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from routing_sources.cli import main
+
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY_PATH = ROOT / "integrations" / "remnawave" / "deeplink-registry.json"
@@ -135,3 +137,46 @@ def test_karing_platforms_match_upstream_supported_platforms():
     assert set(karing["platforms"]) == {
         "android", "ios", "windows", "linux", "macos", "appleTV"
     }
+
+
+
+def test_deeplinks_cli_filters_by_platform_without_rendering_secrets(capsys):
+    result = main([
+        "--root", str(ROOT), "deeplinks", "--platform", "android"
+    ])
+
+    assert result == 0
+    output = capsys.readouterr().out
+    assert "happ" in output
+    assert "sing-box-for-android" in output
+    assert "v2rayng" in output
+    assert "stash" not in output
+    assert "{{SUBSCRIPTION_LINK_ENCODED}}" in output
+    assert "shortUuid" not in output
+
+
+def test_deeplinks_cli_can_emit_machine_readable_json(capsys):
+    result = main([
+        "--root", str(ROOT), "deeplinks", "--platform", "android", "--json"
+    ])
+
+    assert result == 0
+    records = json.loads(capsys.readouterr().out)
+    assert records
+    assert all("android" in item["platforms"] for item in records)
+    assert all("deeplink_template" in item for item in records)
+
+
+def test_deeplinks_cli_filters_by_template_engine_status(capsys):
+    result = main([
+        "--root", str(ROOT),
+        "deeplinks",
+        "--status",
+        "requires-encoded-placeholder"
+    ])
+
+    assert result == 0
+    output = capsys.readouterr().out
+    assert "clash-verge-rev" in output
+    assert "stash" in output
+    assert "happ" not in output
