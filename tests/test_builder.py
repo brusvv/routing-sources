@@ -176,7 +176,7 @@ def test_mihomo_ipv6_cidr_transform_is_native():
 
 def test_sing_box_route_template_uses_native_actions():
     manifest = get_manifest("sing-box-foreign-single")
-    result = build_template(ROOT, manifest, {"direct_name": "direct", "proxy_name": "proxy"})
+    result = build_template(ROOT, manifest, {"proxy_name": "proxy"})
     rules = result["route"]["rules"]
     assert result["route"]["final"] == "proxy"
     assert any(rule.get("action") == "reject" and "domain_suffix" in rule for rule in rules)
