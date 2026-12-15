@@ -16,7 +16,7 @@
       ],
       "responseType": "MIHOMO",
       "responseModifications": {
-        "subscriptionTemplate": "Routing Sources Mihomo"
+        "subscriptionTemplate": "Mihomo Remnawave Foreign Single"
       }
     },
     {
@@ -34,7 +34,7 @@
       ],
       "responseType": "STASH",
       "responseModifications": {
-        "subscriptionTemplate": "Routing Sources Stash"
+        "subscriptionTemplate": "Stash Remnawave Foreign Single"
       }
     },
     {
@@ -52,7 +52,7 @@
       ],
       "responseType": "SINGBOX",
       "responseModifications": {
-        "subscriptionTemplate": "Routing Sources Sing-box"
+        "subscriptionTemplate": "sing-box Remnawave Foreign Single"
       }
     }
   ]
