@@ -48,6 +48,7 @@ jobs:
           routing-sources --root . build-profile mihomo-foreign-single --var proxy_name=EXISTING_PROXY -o dist/bundles/mihomo
           routing-sources --root . build-profile mihomo-foreign-single-inline --var proxy_name=EXISTING_PROXY -o dist/bundles/mihomo-inline
           routing-sources --root . build-profile sing-box-foreign-single --var proxy_name=proxy -o dist/bundles/sing-box
+          routing-sources --root . build-profile sing-box-foreign-single-inline --var proxy_name=EXISTING_PROXY -o dist/bundles/sing-box-inline
           routing-sources --root . build stash-foreign-single --var proxy_name=EXISTING_PROXY
           routing-sources --root . build stash-provider-ads -o dist/stash/foreign-single/rules/ads.yaml
           routing-sources --root . build stash-provider-bittorrent-trackers -o dist/stash/foreign-single/rules/bittorrent-trackers.yaml
@@ -55,6 +56,7 @@ jobs:
           routing-sources --root . build stash-provider-direct-local -o dist/stash/foreign-single/rules/direct-local.yaml
           routing-sources --root . build stash-provider-private-reserved -o dist/stash/foreign-single/rules/private-reserved.yaml
           routing-sources --root . build-profile stash-foreign-single --var proxy_name=EXISTING_PROXY -o dist/bundles/stash
+          routing-sources --root . build-profile stash-foreign-single-inline --var proxy_name=EXISTING_PROXY -o dist/bundles/stash-inline
       - name: Prepare native validation fixtures
         run: python scripts/prepare_native_fixtures.py
       - name: Install checksum-verified native core validators
@@ -66,3 +68,4 @@ jobs:
           (cd dist/native-fixtures/mihomo && ../../../.native/bin/mihomo -t -d . -f config.yaml)
           (cd dist/native-fixtures/mihomo-inline && ../../../.native/bin/mihomo -t -d . -f config.yaml)
           (cd dist/native-fixtures/sing-box && ../../../.native/bin/sing-box check -c config.json)
+          (cd dist/native-fixtures/sing-box-inline && ../../../.native/bin/sing-box check -c config.json)
