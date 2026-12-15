@@ -263,6 +263,7 @@ def test_profiles_cli_shows_response_types_presets_and_delivery_modes(capsys):
     assert "local-rule-providers" in output
     assert "inline-rule-providers" in output
     assert "inline-route-rules" in output
+    assert "inline-rules" in output
     assert "single-document" in output
     assert "sidecar-bundle" in output
 
