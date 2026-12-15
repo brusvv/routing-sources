@@ -36,7 +36,13 @@ TARGETS = {
         "mihomo-foreign-single-inline", {"proxy_name": "EXISTING_PROXY"}
     ),
     "sing-box": ("sing-box-foreign-single", {"proxy_name": "EXISTING_PROXY"}),
+    "sing-box-inline": (
+        "sing-box-foreign-single-inline", {"proxy_name": "EXISTING_PROXY"}
+    ),
     "stash": ("stash-foreign-single", {"proxy_name": "EXISTING_PROXY"}),
+    "stash-inline": (
+        "stash-foreign-single-inline", {"proxy_name": "EXISTING_PROXY"}
+    ),
 }
 
 
@@ -199,6 +205,9 @@ def _evaluate_clash_family(
         for path, payload in bundle.items()
         if path.startswith("rules/") and path.endswith(".yaml")
     }
+    for name, provider in config.get("rule-providers", {}).items():
+        if provider.get("type") == "inline":
+            providers[name] = provider["payload"]
     for line in config["rules"]:
         parts = line.split(",", 2)
         matcher = parts[0]
@@ -260,14 +269,31 @@ def _evaluate_sing_box(
         for path, payload in bundle.items()
         if path.startswith("rules/") and path.endswith(".json")
     }
-    for rule in route["rules"]:
-        if "domain_suffix" in rule:
+    for index, rule in enumerate(route["rules"]):
+        matched = False
+        if domain is not None:
             matched = any(
                 _domain_suffix_match(domain, value)
-                for value in rule["domain_suffix"]
-            ) if domain is not None else False
-            if matched:
-                return Decision("direct", "inline-direct")
+                for value in rule.get("domain_suffix", [])
+            ) or any(
+                domain.rstrip(".").lower() == value.lower()
+                for value in rule.get("domain", [])
+            ) or any(
+                re.search(value, domain, re.IGNORECASE)
+                for value in rule.get("domain_regex", [])
+            )
+        if address is not None:
+            matched = matched or any(
+                _ip_match(value, address) for value in rule.get("ip_cidr", [])
+            )
+        if matched and "action" in rule:
+            if rule["action"] == "reject":
+                return Decision("reject", f"inline-rule-{index}")
+            outbound = rule.get("outbound", "direct")
+            return Decision(
+                "direct" if outbound == "direct" else "proxy",
+                f"inline-rule-{index}",
+            )
         if "rule_set" in rule:
             matched_tag = None
             for tag in rule["rule_set"]:
@@ -299,9 +325,9 @@ def _evaluate_sing_box(
 def _evaluate(target: str, bundle: dict[str, object], **query) -> Decision:
     if target == "xray":
         return _evaluate_xray(bundle, **query)
-    if target in {"mihomo", "mihomo-inline", "stash"}:
+    if target in {"mihomo", "mihomo-inline", "stash", "stash-inline"}:
         return _evaluate_clash_family(bundle, **query)
-    if target == "sing-box":
+    if target in {"sing-box", "sing-box-inline"}:
         return _evaluate_sing_box(bundle, **query)
     raise AssertionError(f"Unknown test target: {target}")
 
@@ -371,7 +397,7 @@ def test_routing_policy_matches_across_all_targets(
         assert decision.action == expected_action, (
             target, domain, address, decision
         )
-        if target != "mihomo-inline":
+        if target not in {"mihomo-inline", "sing-box-inline", "stash-inline"}:
             assert decision.rule == expected_rule, (
                 target, domain, address, decision
             )
@@ -417,3 +443,34 @@ def test_mihomo_inline_and_provider_presets_have_identical_route_decisions(bundl
         providers = _evaluate("mihomo", bundles["mihomo"], **query)
         inline = _evaluate("mihomo-inline", bundles["mihomo-inline"], **query)
         assert inline.action == providers.action, (query, providers, inline)
+
+
+
+@pytest.mark.parametrize(
+    ("target", "inline_target"),
+    [
+        ("mihomo", "mihomo-inline"),
+        ("sing-box", "sing-box-inline"),
+        ("stash", "stash-inline"),
+    ],
+)
+def test_sidecar_and_single_document_profiles_have_identical_policy_actions(
+    bundles, target, inline_target
+):
+    queries = [
+        {"domain": "mc.yandex.ru"},
+        {"domain": "bt4.t-ru.org"},
+        {"domain": "tracker.opentrackr.org"},
+        {"domain": "sub.rutracker.ru"},
+        {"domain": "habr.com"},
+        {"domain": "yandex.ru.evil.test"},
+        {"address": "192.168.10.5"},
+        {"address": "fc00::42"},
+        {"address": "8.8.8.8"},
+    ]
+    for query in queries:
+        sidecar = _evaluate(target, bundles[target], **query)
+        inline = _evaluate(inline_target, bundles[inline_target], **query)
+        assert inline.action == sidecar.action, (
+            target, inline_target, query, sidecar, inline
+        )
