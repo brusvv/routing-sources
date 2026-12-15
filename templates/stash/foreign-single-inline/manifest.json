@@ -2,7 +2,7 @@
   "id": "stash-foreign-single-inline",
   "version": 1,
   "name": "Stash Foreign Single Inline",
-  "description": "Self-contained Stash YAML fragment using type:inline classical rule providers; no sidecar files are required.",
+  "description": "Self-contained Stash YAML fragment with native domain/IP route rules and no sidecar provider files.",
   "target": "stash",
   "output_type": "yaml",
   "template": "templates/stash/foreign-single-inline/config.template.yaml",
@@ -17,7 +17,6 @@
   ],
   "required_paths": [
     "rules",
-    "proxy-groups",
-    "rule-providers"
+    "proxy-groups"
   ]
 }
