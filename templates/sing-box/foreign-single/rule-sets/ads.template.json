@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "rules": [
+    "@include:sources/domains/block-ads-telemetry-new.txt|singbox-source-domain"
+  ]
+}
