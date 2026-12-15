@@ -12,15 +12,42 @@ proxy-groups:
     proxies:
       - ${proxy_name}
 
+rule-providers:
+  ads:
+    type: file
+    behavior: classical
+    format: yaml
+    path: ./rules/ads.yaml
+  bittorrent-trackers:
+    type: file
+    behavior: classical
+    format: yaml
+    path: ./rules/bittorrent-trackers.yaml
+  proxy-selected:
+    type: file
+    behavior: classical
+    format: yaml
+    path: ./rules/proxy-selected.yaml
+  direct-local:
+    type: file
+    behavior: classical
+    format: yaml
+    path: ./rules/direct-local.yaml
+  private-reserved:
+    type: file
+    behavior: classical
+    format: yaml
+    path: ./rules/private-reserved.yaml
+
 rules:
   - DOMAIN-SUFFIX,localhost,DIRECT
   - DOMAIN-SUFFIX,local,DIRECT
   - DOMAIN-SUFFIX,lan,DIRECT
   - DOMAIN-SUFFIX,home.arpa,DIRECT
-  - "@include:sources/domains/block-ads-telemetry-new.txt|mihomo-rule-reject"
+  - RULE-SET,ads,REJECT
   - DOMAIN-REGEX,^(.+\\.)?tracker\\.,DIRECT
-  - "@include:sources/domains/bittorrent-trackers-new.txt|mihomo-rule-direct"
-  - "@include:sources/domains/proxy-selected-new.txt|mihomo-rule-proxy"
-  - "@include:sources/domains/direct-local-new.txt|mihomo-rule-direct"
-  - "@include:sources/ip/private-reserved.txt|mihomo-ip-direct"
+  - RULE-SET,bittorrent-trackers,DIRECT
+  - RULE-SET,proxy-selected,PROXY
+  - RULE-SET,direct-local,DIRECT
+  - RULE-SET,private-reserved,DIRECT
   - MATCH,PROXY
