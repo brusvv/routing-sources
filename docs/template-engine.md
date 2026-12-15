@@ -14,15 +14,15 @@ This repository is the independent source and template project. It owns reusable
 
 ## Manifest contract (v1)
 
-Manifests are JSON so the first implementation has no YAML runtime dependency.
+Manifests are JSON. Templates and outputs may be JSON or YAML; YAML uses PyYAML safe loading/dumping.
 
 Required fields: `id`, `version`, `name`, `target`, `template`, `output`.
 
 Optional fields: `description`, `output_type`, `variables`, `required_paths`, `required_tags`.
 
-A variable has a stable name, type, required/default semantics, source classification and description. Supported types: string, integer, number, boolean. User-provided values are never interpolated into raw JSON text: the renderer replaces an entire JSON string token of the form `${variable_name}` with a correctly typed JSON value. This avoids quoting/injection errors.
+A variable has a stable name, type, required/default semantics, source classification and description. Supported types: string, integer, number, boolean. Supported output formats: `json`, `yaml`. User-provided values are never interpolated into raw JSON text: the renderer replaces an entire JSON string token of the form `${variable_name}` with a correctly typed JSON value. This avoids quoting/injection errors.
 
-Source includes use `@include:relative/path.txt` as a complete JSON string item and are permitted only inside JSON arrays. Includes resolve relative to the repository root; path traversal and missing files are rejected. Comments and empty lines are skipped; order and duplicate entries are preserved intentionally in v1. Nested includes and variable placeholders inside source lists are rejected.
+Source includes use `@include:relative/path.txt` as a complete string item and are permitted only inside arrays. Optional typed transforms use `@include:relative/path.txt|transform-name`. Includes resolve relative to the repository root; path traversal and missing files are rejected. Comments and empty lines are skipped; order and duplicate entries are preserved intentionally in v1. Nested includes and variable placeholders inside source lists are rejected. Mihomo transforms currently convert Xray-style `domain:`, `full:`, and `regexp:` records to Mihomo rule strings, and CIDRs to `IP-CIDR` rules.
 
 ## Build and validate
 
