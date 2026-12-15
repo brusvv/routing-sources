@@ -2,17 +2,83 @@
   "route": {
     "rules": [
       {
-        "domain_suffix": ["localhost", "local", "lan", "home.arpa"],
+        "domain_suffix": [
+          "localhost",
+          "local",
+          "lan",
+          "home.arpa"
+        ],
         "action": "route",
         "outbound": "direct"
       },
-      "@include:sources/domains/block-ads-telemetry-new.txt|singbox-domain-block",
-      "@include:sources/domains/bittorrent-trackers-new.txt|singbox-domain-direct",
-      "@include:sources/domains/proxy-selected-new.txt|singbox-domain-proxy",
-      "@include:sources/domains/direct-local-new.txt|singbox-domain-direct",
-      "@include:sources/ip/private-reserved.txt|singbox-ip-direct"
+      {
+        "rule_set": [
+          "ads"
+        ],
+        "action": "reject"
+      },
+      {
+        "rule_set": [
+          "bittorrent-trackers"
+        ],
+        "action": "route",
+        "outbound": "direct"
+      },
+      {
+        "rule_set": [
+          "proxy-selected"
+        ],
+        "action": "route",
+        "outbound": "proxy"
+      },
+      {
+        "rule_set": [
+          "direct-local"
+        ],
+        "action": "route",
+        "outbound": "direct"
+      },
+      {
+        "rule_set": [
+          "private-reserved"
+        ],
+        "action": "route",
+        "outbound": "direct"
+      }
     ],
     "final": "${proxy_name}",
-    "auto_detect_interface": true
+    "auto_detect_interface": true,
+    "rule_set": [
+      {
+        "type": "local",
+        "tag": "ads",
+        "format": "source",
+        "path": "./rules/ads.json"
+      },
+      {
+        "type": "local",
+        "tag": "bittorrent-trackers",
+        "format": "source",
+        "path": "./rules/bittorrent-trackers.json"
+      },
+      {
+        "type": "local",
+        "tag": "proxy-selected",
+        "format": "source",
+        "path": "./rules/proxy-selected.json"
+      },
+      {
+        "type": "local",
+        "tag": "direct-local",
+        "format": "source",
+        "path": "./rules/direct-local.json"
+      },
+      {
+        "type": "local",
+        "tag": "private-reserved",
+        "format": "source",
+        "path": "./rules/private-reserved.json"
+      }
+    ]
   }
 }
