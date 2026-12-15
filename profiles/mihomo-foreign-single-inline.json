@@ -3,7 +3,7 @@
   "version": 1,
   "name": "Mihomo Foreign Single Inline Bundle",
   "target": "mihomo",
-  "feature_preset": "inline-rules",
+  "feature_preset": "inline-rule-providers",
   "artifacts": [
     {
       "template_id": "mihomo-foreign-single-inline",
@@ -14,8 +14,8 @@
     }
   ],
   "remnawave_response_types": [
-    "MIHOMO",
-    "CLASH"
+    "MIHOMO"
   ],
-  "client_agents": []
+  "client_agents": [],
+  "delivery_mode": "single-document"
 }
