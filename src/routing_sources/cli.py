@@ -1,4 +1,4 @@
-"""Command-line interface for listing and building routing templates."""
+"""Command-line interface for listing and building routing templates/profiles."""
 
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ import yaml
 from .builder import build_template
 from .errors import RoutingSourcesError
 from .manifest import discover_manifests
+from .profiles import build_profile, discover_profiles
 
 
 def _root_argument(value: str | None) -> Path:
@@ -25,12 +26,23 @@ def make_parser() -> argparse.ArgumentParser:
     commands = parser.add_subparsers(dest="command", required=True)
 
     commands.add_parser("list", help="List available versioned templates")
+    commands.add_parser("profiles", help="List available multi-artifact build profiles")
 
     build = commands.add_parser("build", help="Build one template in its declared output format")
     build.add_argument("template_id")
     build.add_argument("-o", "--output", help="Output file (default: stdout)")
     build.add_argument("--var", action="append", default=[], metavar="NAME=VALUE")
     build.add_argument("--var-file", help="JSON object containing template variables")
+
+    profile = commands.add_parser(
+        "build-profile", help="Build a complete multi-artifact client profile"
+    )
+    profile.add_argument("profile_id")
+    profile.add_argument(
+        "-o", "--output-dir", required=True, help="Directory for the complete artifact bundle"
+    )
+    profile.add_argument("--var", action="append", default=[], metavar="NAME=VALUE")
+    profile.add_argument("--var-file", help="JSON object containing profile variables")
     return parser
 
 
@@ -55,24 +67,75 @@ def _parse_variables(args: argparse.Namespace) -> dict:
     return variables
 
 
+def _write_profile_artifacts(output_dir: Path, artifacts) -> list[Path]:
+    """Write a previously built bundle while refusing path/symlink escapes."""
+    root = output_dir.resolve()
+    written: list[Path] = []
+    for artifact in artifacts:
+        destination = root.joinpath(*Path(artifact.path).parts)
+        resolved = destination.resolve()
+        try:
+            resolved.relative_to(root)
+        except ValueError as exc:
+            raise ValueError(
+                f"Profile artifact path escapes output directory: {artifact.path}"
+            ) from exc
+        resolved.parent.mkdir(parents=True, exist_ok=True)
+        resolved.write_text(artifact.content, encoding="utf-8")
+        written.append(resolved)
+    return written
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = make_parser()
     args = parser.parse_args(argv)
     root = _root_argument(args.root)
     try:
-        manifests = discover_manifests(root / "templates")
+        manifest_items = discover_manifests(root / "templates")
+        manifests = {item.id: item for _, item in manifest_items}
+
         if args.command == "list":
-            for _, item in manifests:
-                print(f"{item.id:28} {item.target:12} v{item.version}  {item.name}")
+            for _, item in manifest_items:
+                print(f"{item.id:36} {item.target:12} v{item.version}  {item.name}")
             return 0
 
-        selected = next((item for _, item in manifests if item.id == args.template_id), None)
-        if selected is None:
-            print(f"routing-sources: error: unknown template id: {args.template_id}", file=sys.stderr)
-            return 2
+        if args.command == "profiles":
+            for _, profile in discover_profiles(root / "profiles", manifests):
+                print(
+                    f"{profile.id:36} {profile.target:12} "
+                    f"v{profile.version}  {profile.name}"
+                )
+            return 0
+
         variables = _parse_variables(args)
-        result = build_template(root, selected, variables)
-        if selected.output_type == "yaml":
+        if args.command == "build-profile":
+            profiles = discover_profiles(root / "profiles", manifests)
+            selected = next(
+                (profile for _, profile in profiles if profile.id == args.profile_id), None
+            )
+            if selected is None:
+                print(
+                    f"routing-sources: error: unknown profile id: {args.profile_id}",
+                    file=sys.stderr,
+                )
+                return 2
+            artifacts = build_profile(selected, manifests, root, variables)
+            written = _write_profile_artifacts(Path(args.output_dir), artifacts)
+            for path in written:
+                print(path)
+            return 0
+
+        selected_template = next(
+            (item for _, item in manifest_items if item.id == args.template_id), None
+        )
+        if selected_template is None:
+            print(
+                f"routing-sources: error: unknown template id: {args.template_id}",
+                file=sys.stderr,
+            )
+            return 2
+        result = build_template(root, selected_template, variables)
+        if selected_template.output_type == "yaml":
             rendered = yaml.safe_dump(result, allow_unicode=True, sort_keys=False)
         else:
             rendered = json.dumps(result, indent=2, ensure_ascii=False) + "\n"
