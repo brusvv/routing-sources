@@ -161,8 +161,15 @@ def test_source_list_rejects_nested_placeholders(tmp_path: Path):
 
 def test_mihomo_yaml_template_builds_native_yaml():
     manifest = get_manifest("mihomo-foreign-single")
-    result = build_template(ROOT, manifest)
+    result = build_template(ROOT, manifest, {"proxy_name": "MY_EXISTING_PROXY"})
     assert result["mode"] == "rule"
     assert result["rules"][-1] == "MATCH,PROXY"
+    assert result["proxy-groups"][0]["proxies"] == ["MY_EXISTING_PROXY"]
     assert any(rule.startswith("DOMAIN-SUFFIX,") and rule.endswith(",REJECT") for rule in result["rules"])
-    assert any(rule.startswith("IP-CIDR,") and rule.endswith(",DIRECT") for rule in result["rules"])
+    assert any(rule.startswith("IP-CIDR6,") and rule.endswith(",DIRECT") for rule in result["rules"])
+
+
+def test_mihomo_ipv6_cidr_transform_is_native():
+    from routing_sources.builder import _mihomo_ip_rule
+
+    assert _mihomo_ip_rule("fc00::/7", "DIRECT", "fixture") == "IP-CIDR6,fc00::/7,DIRECT"
