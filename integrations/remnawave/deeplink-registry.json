@@ -261,8 +261,10 @@
         "The subscription URL is carried as a path-style sublink, so the current raw SUBSCRIPTION_LINK placeholder can be used with the ordinary Remnawave subscription URL shape.",
         "Hiddify is built on sing-box and supports Xray/V2ray, Clash/Mihomo and sing-box subscription formats. The current Remnawave default Response Rules do not contain a dedicated Hiddify match, so it falls through to XRAY_BASE64.",
         "This repository generates Xray JSON, not XRAY_BASE64 share-link output; the deep link may still work with the panel's default Base64 response, but that response is outside this repository's template targets.",
-        "The official install guide covers iOS, Android, Windows, macOS and Linux; Android TV availability is also listed by the Android app distribution."
-      ]
+        "The official install guide covers iOS, Android, Windows, macOS and Linux; Android TV availability is also listed by the Android app distribution.",
+        "In the current Remnawave default subscription-page config this deeplink appears in the `vpn4tv` (Android TV) installation block; the Hiddify app's own documentation covers additional platforms."
+      ],
+      "remnawave_default_app_block": "vpn4tv"
     },
     {
       "id": "v2rayng",
