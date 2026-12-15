@@ -29,7 +29,7 @@ It contains:
 - `deeplink-registry.json`;
 - this integration guide as `README.md`.
 
-It never contains a user's short UUID or a rendered subscription URL. Upload the four template documents to the matching core tabs and merge the Response Rule fragment into the panel's ordered rules.
+It never contains a user's short UUID or a rendered subscription URL. Upload the four template documents to the matching core tabs and merge the Response Rule fragment into the panel's ordered rules. The package also includes [STAGING-CHECKLIST.md](staging-verification-checklist.md) for the actual Panel verification step.
 
 You can also build one template profile at a time. Run from the root of this repository:
 
