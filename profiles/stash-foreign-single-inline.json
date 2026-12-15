@@ -1,0 +1,21 @@
+{
+  "id": "stash-foreign-single-inline",
+  "version": 1,
+  "name": "Stash Foreign Single Inline",
+  "target": "stash",
+  "feature_preset": "inline-rule-providers",
+  "delivery_mode": "single-document",
+  "remnawave_response_types": [
+    "STASH"
+  ],
+  "client_agents": [],
+  "artifacts": [
+    {
+      "template_id": "stash-foreign-single-inline",
+      "path": "config.yaml",
+      "variables": [
+        "proxy_name"
+      ]
+    }
+  ]
+}
