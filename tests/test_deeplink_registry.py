@@ -68,6 +68,22 @@ def test_only_currently_supported_placeholders_are_marked_ready():
             assert used & PLANNED_TEMPLATE_ENGINE_KEYS
 
 
+def test_deeplink_placeholders_are_known_and_match_encoding_contract():
+    registry = load_registry()
+    known_placeholders = CURRENT_TEMPLATE_ENGINE_KEYS | PLANNED_TEMPLATE_ENGINE_KEYS
+
+    for client in registry["clients"]:
+        used = placeholders(client["deeplink_template"])
+        assert used <= known_placeholders, client["id"]
+
+        if client["encoding"].startswith("percent-encode"):
+            assert "SUBSCRIPTION_LINK_ENCODED" in used, client["id"]
+            assert "SUBSCRIPTION_LINK" not in used, client["id"]
+        else:
+            assert "SUBSCRIPTION_LINK" in used, client["id"]
+            assert "SUBSCRIPTION_LINK_ENCODED" not in used, client["id"]
+
+
 def test_query_value_deeplinks_require_encoded_subscription_placeholder():
     registry = load_registry()
     query_clients = [
