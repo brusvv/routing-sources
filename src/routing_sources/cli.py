@@ -8,9 +8,7 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-import yaml
-
-from .builder import build_template
+from .builder import build_template, serialize_document
 from .errors import RoutingSourcesError
 from .manifest import discover_manifests
 from .profiles import build_profile, discover_profiles
@@ -193,10 +191,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
             return 2
         result = build_template(root, selected_template, variables)
-        if selected_template.output_type == "yaml":
-            rendered = yaml.safe_dump(result, allow_unicode=True, sort_keys=False)
-        else:
-            rendered = json.dumps(result, indent=2, ensure_ascii=False) + "\n"
+        rendered = serialize_document(result, selected_template.output_type)
         if args.output:
             output = Path(args.output).resolve()
             output.parent.mkdir(parents=True, exist_ok=True)
