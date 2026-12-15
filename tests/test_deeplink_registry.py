@@ -150,6 +150,8 @@ def test_deeplinks_cli_filters_by_platform_without_rendering_secrets(capsys):
     assert "happ" in output
     assert "sing-box-for-android" in output
     assert "v2rayng" in output
+    assert "Fallback Base64" in output
+    assert "Sing-box clients" in output
     assert "stash" not in output
     assert "{{SUBSCRIPTION_LINK_ENCODED}}" in output
     assert "shortUuid" not in output
