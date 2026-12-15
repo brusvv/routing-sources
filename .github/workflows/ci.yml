@@ -46,6 +46,7 @@ jobs:
           routing-sources --root . profiles
           routing-sources --root . build-profile xray-foreign-single --var balancer_tag=proxy -o dist/bundles/xray
           routing-sources --root . build-profile mihomo-foreign-single --var proxy_name=EXISTING_PROXY -o dist/bundles/mihomo
+          routing-sources --root . build-profile mihomo-foreign-single-inline --var proxy_name=EXISTING_PROXY -o dist/bundles/mihomo-inline
           routing-sources --root . build-profile sing-box-foreign-single --var proxy_name=proxy -o dist/bundles/sing-box
           routing-sources --root . build stash-foreign-single --var proxy_name=EXISTING_PROXY
           routing-sources --root . build stash-provider-ads -o dist/stash/foreign-single/rules/ads.yaml
@@ -63,4 +64,5 @@ jobs:
           set -euxo pipefail
           .native/bin/xray run -test -c dist/native-fixtures/xray/config.json
           (cd dist/native-fixtures/mihomo && ../../../.native/bin/mihomo -t -d . -f config.yaml)
+          (cd dist/native-fixtures/mihomo-inline && ../../../.native/bin/mihomo -t -d . -f config.yaml)
           (cd dist/native-fixtures/sing-box && ../../../.native/bin/sing-box check -c config.json)
