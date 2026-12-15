@@ -11,7 +11,8 @@
 7. Parse domain matchers and CIDRs into typed records with source path and 1-based line provenance before target-specific serialization.
 8. Validate required JSON paths and required tags declared by the manifest.
 9. Emit deterministic JSON/YAML with stable formatting.
-10. Keep build generation offline and read-only with respect to source files.
+10. Validate each Mihomo classical provider payload and each sing-box source-format rule-set separately from the route fragment.
+11. Keep build generation offline and read-only with respect to source files.
 
 ## Target-native validation
 
@@ -19,8 +20,7 @@ Repository-level validation is not a replacement for target-core validation.
 
 - Xray: validate the fully assembled config or fragment with the exact deployed Xray version and its surrounding inbounds/outbounds/balancers.
 - Mihomo: use the exact Mihomo binary/config schema version.
-- sing-box: use the exact sing-box version; action-based route rules must match the installed schema.
-- sing-box: use the exact sing-box version and `check` command.
+- sing-box: use the exact sing-box version and `check` command; validate local source-format rule-set files and action-based route rules against that version.
 - Stash / Clash / app-specific dialects: validate with their own documented schema/runtime or a pinned fixture.
 - Validate first-match rule order and route representative domains/IPs against the final assembled configuration.
 
