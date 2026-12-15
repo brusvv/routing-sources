@@ -492,3 +492,50 @@ def test_remnawave_stash_profile_keeps_both_proxy_insertion_markers():
     assert config["proxies"] is None
     assert config["proxy-groups"][0]["proxies"] is None
     assert config["rules"][-1] == "MATCH,→ Remnawave"
+
+
+
+def test_remnawave_response_rule_fragment_selects_the_matching_custom_template():
+    fragment_path = (
+        ROOT / "integrations" / "remnawave"
+        / "response-rules-foreign-single.fragment.json"
+    )
+    fragment = json.loads(fragment_path.read_text(encoding="utf-8"))
+    rules = {rule["responseType"]: rule for rule in fragment["rules"]}
+
+    assert set(rules) == {"MIHOMO", "STASH", "SINGBOX"}
+    expected_templates = {
+        "MIHOMO": "Routing Sources Mihomo",
+        "STASH": "Routing Sources Stash",
+        "SINGBOX": "Routing Sources Sing-box",
+    }
+    for response_type, expected_name in expected_templates.items():
+        rule = rules[response_type]
+        assert rule["enabled"] is True
+        assert rule["operator"] == "AND"
+        assert rule["conditions"]
+        assert rule["responseModifications"]["subscriptionTemplate"] == expected_name
+        assert len(rule["name"]) <= 50
+        assert len(rule.get("description", "")) <= 250
+        condition = rule["conditions"][0]
+        assert condition["headerName"].lower() == "user-agent"
+        assert condition["operator"] == "REGEX"
+        assert isinstance(condition["caseSensitive"], bool)
+        re.compile(condition["value"], re.IGNORECASE)
+
+
+def test_remnawave_response_rule_fragment_does_not_replace_browser_or_fallback():
+    fragment_path = (
+        ROOT / "integrations" / "remnawave"
+        / "response-rules-foreign-single.fragment.json"
+    )
+    fragment = json.loads(fragment_path.read_text(encoding="utf-8"))
+    response_types = {rule["responseType"] for rule in fragment["rules"]}
+
+    assert "BROWSER" not in response_types
+    assert "XRAY_BASE64" not in response_types
+    assert "CLASH" not in response_types
+    assert all(
+        "subscriptionTemplate" in rule.get("responseModifications", {})
+        for rule in fragment["rules"]
+    )
