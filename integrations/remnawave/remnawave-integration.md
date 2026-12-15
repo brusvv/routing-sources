@@ -12,6 +12,10 @@ Official references:
 - [Remnawave Response Rules](https://docs.rw/learn-en/routing-rules/)
 - [Mihomo Remnawave-specific template keys](https://docs.rw/guides/templates/mihomo/)
 - [Xray JSON Remnawave injection directives](https://docs.rw/learn/xray-json-advanced/)
+- [Backend Response Rule modification schema](https://github.com/remnawave/backend/blob/main/libs/contract/models/response-rules/response-rule-modifications.schema.ts)
+- [Backend template lookup and fallback](https://github.com/remnawave/backend/blob/main/src/modules/subscription-template/repositories/subscription-template.repository.ts)
+- [Backend Xray JSON per-host rendering](https://github.com/remnawave/backend/blob/main/src/modules/subscription-template/generators/xray-json.generator.service.ts)
+
 
 ## Build the Remnawave template documents
 
@@ -59,6 +63,17 @@ Upload the generated document from each directory to the corresponding Remnawave
 | `xray-remnawave-foreign-single` | Xray JSON | `XRAY_JSON` | `xray.json` |
 
 The repository's `single-document` delivery mode means one template document per client response. It does **not** mean the template contains all the runtime server details; Remnawave injects those details at its documented insertion points.
+
+### Template names are exact and fallback is silent
+
+The backend looks up the selected subscription template using the exact `name` **and** `templateType`. If no matching template is found, it silently selects the template named `Default` for that response type. A typo, different capitalization, or template saved under the wrong core can therefore return a valid but unintended default config rather than an obvious error.
+
+- Create the template under the matching core type.
+- Use the exact display name from the table above.
+- After saving, re-open the template list and verify the saved name and core type.
+- The package's template catalog and tests check the names referenced by the Response Rule fragment.
+
+
 
 ## Panel insertion points — do not remove
 
@@ -109,6 +124,22 @@ The `null` outbound list is intentional: it follows the current Remnawave sing-b
 
 ### Xray JSON
 
+The Xray JSON generator renders the template once per resolved host and returns a JSON array of per-host configuration objects. Each host's config gets its own generated `proxy` outbound from `addVirtualHostAsOutbound`; this is the expected `XRAY_JSON` subscription format, not a single standalone JSON object.
+
+A host may also have its own Xray JSON template in its client overrides. By default, that host template takes precedence over the template selected by the Response Rule. To force the named Routing Sources template, a custom `XRAY_JSON` Response Rule must include:
+
+```json
+{
+  "responseType": "XRAY_JSON",
+  "responseModifications": {
+    "subscriptionTemplate": "Xray Remnawave Foreign Single",
+    "ignoreHostXrayJsonTemplate": true
+  }
+}
+```
+
+This repository deliberately does not include that rule in the generic fragment because there is no verified universal User-Agent pattern for every Xray JSON client. Add an earlier rule only after identifying the exact client User-Agent and validating the client against the returned JSON array. Do not copy the snippet as an unconditional rule.
+
 The generated template includes:
 
 ```json
@@ -134,6 +165,8 @@ Important:
 3. Keep the Browser rule first and preserve the Base64 fallback.
 4. Keep or separately handle the legacy `CLASH` rule. This repository does not implement the legacy Clash response format.
 5. The response type and deep-link scheme are separate. A link such as `clash://` only opens an app; it does not select `CLASH` versus `MIHOMO`.
+6. A typo or missing template name silently falls back to `Default` for that response type. Verify the exact name and core type in the Panel.
+7. For Xray JSON, the host-specific Xray JSON template overrides the Response Rule template unless `ignoreHostXrayJsonTemplate: true` is set.
 
 The default core mapping remains:
 
