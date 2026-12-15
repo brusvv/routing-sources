@@ -111,7 +111,11 @@
       "name": "Karing",
       "platforms": [
         "android",
-        "ios"
+        "ios",
+        "windows",
+        "linux",
+        "macos",
+        "appleTV"
       ],
       "deeplink_template": "karing://install-config?url={{SUBSCRIPTION_LINK_ENCODED}}&name=Remnawave",
       "alternate_deeplink_template": "clash://install-config?url={{SUBSCRIPTION_LINK_ENCODED}}&name=Remnawave",
@@ -129,7 +133,8 @@
       "notes": [
         "The app documents both karing:// and clash:// import routes.",
         "Karing's system scheme listener can be enabled in the app settings.",
-        "The URL and extra parameters must be URL-encoded."
+        "The URL and extra parameters must be URL-encoded.",
+        "The upstream Karing README lists Windows 10+, Android 8+, Linux, iOS 15+, macOS 12+ and tvOS 17+."
       ]
     },
     {
@@ -251,5 +256,19 @@
       "id": "clash-meta-android",
       "reason": "The URI shape appears in Remnawave configuration, but this pass did not establish the exact app ownership/version and end-to-end import contract."
     }
-  ]
+  ],
+  "review_snapshot": {
+    "verified_at": "2026-12-15",
+    "github_revisions": {
+      "remnawave/templates": "0355d871b18a2d36e6c908214ee8f3bec4d79538",
+      "remnawave/subscription-page": "9045728e6e197a2581c6da40f4f92b170a8bad53",
+      "clash-verge-rev/clash-verge-rev.github.io": "0175540bebf62fdc8ab753c99957f6e3a9caf18b",
+      "karingx/karing-docu": "20aad5f77fa51750edf1de7f43d6759a72922ef1",
+      "karingx/karing": "989ad48ce4bfb25482be05449dfb8c82508bc22d",
+      "SagerNet/sing-box-for-android": "8a3823d24d83290c7720899f26d1451c209107d1",
+      "flclashx/FlClashX": "64d0ef0b758f6b466478cd9b38611c569b483133",
+      "2dust/v2rayNG": "200225f77bafeed77e6662df970fe064433fd08b"
+    },
+    "note": "These are source snapshots inspected for this registry review, not client release/version pins."
+  }
 }
