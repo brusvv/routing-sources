@@ -201,3 +201,30 @@ def test_default_response_rule_mapping_is_explicit_and_never_uses_legacy_aliases
         client["default_response_rule"]
         for client in registry["clients"]
     )
+
+
+
+def test_shared_clash_scheme_collision_is_explicit():
+    registry = load_registry()
+    shared = {
+        item["scheme"]: item for item in registry["shared_uri_schemes"]
+    }
+    clash = shared["clash"]
+
+    assert set(clash["clients"]) == {
+        "clash-verge-rev", "stash", "karing", "flclashx"
+    }
+    assert clash["preferred_app_specific_schemes"] == {
+        "stash": "stash://",
+        "karing": "karing://",
+        "flclashx": "flclashx://",
+    }
+
+
+def test_v2rayng_deeplink_uses_documented_install_config_path():
+    registry = load_registry()
+    v2rayng = next(client for client in registry["clients"] if client["id"] == "v2rayng")
+
+    assert v2rayng["deeplink_template"].startswith(
+        "v2rayng://install-config/?url="
+    )
